@@ -1,0 +1,1510 @@
+{
+ "_about": "Central government schemes and scholarships, v1. Each rule is explicit so every answer can be explained and audited. 'verified' is set by a teammate after checking the official link. Conditions: field op value. ops: eq, ne, in, nin, lte, gte, true, false. A rule passes when all 'all' conditions pass. 'likely_if' marks schemes where final selection is by a government list (e.g. SECC) the app cannot see. Fact-checked against PIB/official portals on 24 Nov 2026 (see SOURCES.md).",
+ "schemes": [
+  {
+   "id": "pm-kisan",
+   "name": "PM-KISAN",
+   "name_hi": "पीएम-किसान सम्मान निधि",
+   "benefit": "₹6,000 a year, paid in three instalments of ₹2,000 straight to your bank account.",
+   "benefit_hi": "हर साल ₹6,000, तीन किस्तों में सीधे बैंक खाते में।",
+   "all": [
+    [
+     "occupation",
+     "eq",
+     "farmer"
+    ],
+    [
+     "owns_farmland",
+     "true"
+    ],
+    [
+     "income_tax_payer",
+     "false"
+    ],
+    [
+     "govt_employee",
+     "false"
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "Land ownership record (khatauni / 7-12 / patta)",
+    "Bank account linked to Aadhaar"
+   ],
+   "apply": "https://pmkisan.gov.in",
+   "tags": [
+    "farmer",
+    "income"
+   ],
+   "verified": null
+  },
+  {
+   "id": "pm-kmy",
+   "name": "PM Kisan Maandhan (farmer pension)",
+   "name_hi": "पीएम किसान मानधन योजना",
+   "benefit": "₹3,000 a month pension after age 60. You pay ₹55–200 a month now; the government matches it.",
+   "benefit_hi": "60 साल के बाद ₹3,000 महीना पेंशन। अभी ₹55–200 महीना जमा, उतना ही सरकार देती है।",
+   "all": [
+    [
+     "occupation",
+     "eq",
+     "farmer"
+    ],
+    [
+     "age",
+     "gte",
+     18
+    ],
+    [
+     "age",
+     "lte",
+     40
+    ],
+    [
+     "land_hectares",
+     "lte",
+     2
+    ],
+    [
+     "income_tax_payer",
+     "false"
+    ],
+    [
+     "has_epf_esic_nps",
+     "false"
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "Land record",
+    "Savings bank account"
+   ],
+   "apply": "https://maandhan.in",
+   "tags": [
+    "farmer",
+    "pension"
+   ],
+   "verified": null
+  },
+  {
+   "id": "pmfby",
+   "name": "PM Fasal Bima Yojana (crop insurance)",
+   "name_hi": "प्रधानमंत्री फसल बीमा योजना",
+   "benefit": "Crop insurance at a low premium (2% kharif, 1.5% rabi, 5% commercial crops). Tenant farmers and sharecroppers can join too.",
+   "benefit_hi": "कम प्रीमियम पर फसल बीमा (खरीफ 2%, रबी 1.5%)। बटाईदार और किरायेदार किसान भी।",
+   "all": [
+    [
+     "occupation",
+     "eq",
+     "farmer"
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "Land record or tenancy / sowing certificate",
+    "Bank account",
+    "Sowing declaration"
+   ],
+   "apply": "https://pmfby.gov.in",
+   "tags": [
+    "farmer",
+    "insurance"
+   ],
+   "verified": null
+  },
+  {
+   "id": "kcc",
+   "name": "Kisan Credit Card",
+   "name_hi": "किसान क्रेडिट कार्ड",
+   "benefit": "Short-term crop loans at concessional interest (about 4% a year if repaid on time), plus accident cover.",
+   "benefit_hi": "सस्ते ब्याज पर फसल ऋण (समय पर चुकाने पर लगभग 4% सालाना)।",
+   "all": [
+    [
+     "occupation",
+     "eq",
+     "farmer"
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "Land record or tenancy proof",
+    "Passport photo",
+    "Bank KYC"
+   ],
+   "apply": "https://www.myscheme.gov.in/schemes/kcc",
+   "tags": [
+    "farmer",
+    "loan"
+   ],
+   "verified": null
+  },
+  {
+   "id": "pmjay",
+   "name": "Ayushman Bharat PM-JAY",
+   "name_hi": "आयुष्मान भारत प्रधानमंत्री जन आरोग्य योजना",
+   "benefit": "Free hospital treatment up to ₹5 lakh a year per family at empanelled hospitals. Everyone aged 70+ is covered regardless of income.",
+   "benefit_hi": "सूचीबद्ध अस्पतालों में परिवार को सालाना ₹5 लाख तक मुफ्त इलाज। 70+ उम्र वाले सभी लोग पात्र।",
+   "any": [
+    [
+     [
+      "age",
+      "gte",
+      70
+     ]
+    ],
+    [
+     [
+      "has_ration_card",
+      "true"
+     ],
+     [
+      "annual_income",
+      "lte",
+      300000
+     ]
+    ]
+   ],
+   "likely_if": [
+    [
+     "has_ration_card",
+     "true"
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "Ration card or PM letter",
+    "Mobile number"
+   ],
+   "apply": "https://beneficiary.nha.gov.in",
+   "tags": [
+    "health"
+   ],
+   "verified": null,
+   "likely_unless": [
+    [
+     "age",
+     "gte",
+     70
+    ]
+   ]
+  },
+  {
+   "id": "pmay-g",
+   "name": "PM Awas Yojana – Gramin",
+   "name_hi": "प्रधानमंत्री आवास योजना – ग्रामीण",
+   "benefit": "₹1.2 lakh (₹1.3 lakh in hilly areas) to build a pucca house, plus rural job-guarantee wages and toilet support.",
+   "benefit_hi": "पक्का घर बनाने के लिए ₹1.2 लाख (पहाड़ी क्षेत्र में ₹1.3 लाख)।",
+   "all": [
+    [
+     "area",
+     "eq",
+     "rural"
+    ],
+    [
+     "has_pucca_house",
+     "false"
+    ]
+   ],
+   "likely_if": [
+    [
+     "area",
+     "eq",
+     "rural"
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "Rural job card",
+    "Bank account",
+    "SBM number if any"
+   ],
+   "apply": "https://pmayg.dord.gov.in",
+   "tags": [
+    "housing"
+   ],
+   "verified": null
+  },
+  {
+   "id": "pmay-u",
+   "name": "PM Awas Yojana – Urban 2.0",
+   "name_hi": "प्रधानमंत्री आवास योजना – शहरी 2.0",
+   "benefit": "EWS families (income up to ₹3 lakh) get ₹2.5 lakh to build or buy a home; EWS/LIG/MIG families (up to ₹9 lakh) can get a 4% interest subsidy on a home loan.",
+   "benefit_hi": "EWS (₹3 लाख तक आय) को घर के लिए ₹2.5 लाख; ₹9 लाख तक आय वाले परिवारों को होम लोन पर 4% ब्याज सब्सिडी।",
+   "all": [
+    [
+     "area",
+     "eq",
+     "urban"
+    ],
+    [
+     "has_pucca_house",
+     "false"
+    ],
+    [
+     "annual_income",
+     "lte",
+     900000
+    ]
+   ],
+   "docs": [
+    "Aadhaar of all family members",
+    "Income certificate",
+    "Bank account",
+    "Affidavit of no pucca house"
+   ],
+   "apply": "https://pmaymis.gov.in/PMAYMIS2_2024/",
+   "tags": [
+    "housing"
+   ],
+   "verified": null
+  },
+  {
+   "id": "pmuy",
+   "name": "PM Ujjwala Yojana (free LPG connection)",
+   "name_hi": "प्रधानमंत्री उज्ज्वला योजना",
+   "benefit": "Free LPG connection with first refill and stove, plus a subsidy on refills.",
+   "benefit_hi": "मुफ्त एलपीजी कनेक्शन, पहला सिलेंडर और चूल्हा, और रिफिल पर सब्सिडी।",
+   "all": [
+    [
+     "gender",
+     "eq",
+     "female"
+    ],
+    [
+     "age",
+     "gte",
+     18
+    ],
+    [
+     "has_lpg",
+     "false"
+    ]
+   ],
+   "likely_if": [
+    [
+     "has_ration_card",
+     "true"
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "Ration card",
+    "Bank account",
+    "Self declaration of poor household"
+   ],
+   "apply": "https://pmuy.gov.in",
+   "tags": [
+    "women",
+    "household"
+   ],
+   "verified": null
+  },
+  {
+   "id": "ssy",
+   "name": "Sukanya Samriddhi Yojana",
+   "name_hi": "सुकन्या समृद्धि योजना",
+   "benefit": "High-interest, tax-free savings account for a daughter under 10 (open with just ₹250).",
+   "benefit_hi": "10 साल से कम उम्र की बेटी के लिए ऊंचे ब्याज वाला टैक्स-फ्री बचत खाता (₹250 से शुरू)।",
+   "all": [
+    [
+     "has_daughter_under_10",
+     "true"
+    ]
+   ],
+   "docs": [
+    "Girl's birth certificate",
+    "Parent's Aadhaar and PAN",
+    "Address proof"
+   ],
+   "apply": "https://www.indiapost.gov.in",
+   "tags": [
+    "girl child",
+    "savings"
+   ],
+   "verified": null
+  },
+  {
+   "id": "pmmvy",
+   "name": "PM Matru Vandana Yojana",
+   "name_hi": "प्रधानमंत्री मातृ वंदना योजना",
+   "benefit": "₹5,000 for your first child (and ₹6,000 if your second child is a girl) for pregnant and new mothers.",
+   "benefit_hi": "पहले बच्चे पर ₹5,000 (दूसरी संतान बेटी हो तो ₹6,000)।",
+   "all": [
+    [
+     "gender",
+     "eq",
+     "female"
+    ],
+    [
+     "is_pregnant",
+     "true"
+    ],
+    [
+     "govt_employee",
+     "false"
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "MCP (mother-child protection) card",
+    "Bank account"
+   ],
+   "apply": "https://pmmvy.wcd.gov.in",
+   "tags": [
+    "women",
+    "maternity"
+   ],
+   "verified": null,
+   "likely_if": [
+    [
+     "is_pregnant",
+     "true"
+    ]
+   ]
+  },
+  {
+   "id": "jsy",
+   "name": "Janani Suraksha Yojana",
+   "name_hi": "जननी सुरक्षा योजना",
+   "benefit": "Cash help for delivering in a government or accredited hospital (up to ₹1,400 in rural areas of low-performing states; BPL/SC/ST mothers in other states).",
+   "benefit_hi": "सरकारी अस्पताल में डिलीवरी पर नकद सहायता (ग्रामीण में ₹1,400 तक)।",
+   "all": [
+    [
+     "gender",
+     "eq",
+     "female"
+    ],
+    [
+     "is_pregnant",
+     "true"
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "MCP card",
+    "BPL/SC/ST certificate where required",
+    "Bank account"
+   ],
+   "apply": "https://nhm.gov.in",
+   "tags": [
+    "women",
+    "maternity"
+   ],
+   "verified": null,
+   "likely_if": [
+    [
+     "is_pregnant",
+     "true"
+    ]
+   ]
+  },
+  {
+   "id": "apy",
+   "name": "Atal Pension Yojana",
+   "name_hi": "अटल पेंशन योजना",
+   "benefit": "Guaranteed pension of ₹1,000–5,000 a month after 60, for small monthly contributions.",
+   "benefit_hi": "60 के बाद ₹1,000–5,000 महीना पक्की पेंशन, छोटे मासिक योगदान पर।",
+   "all": [
+    [
+     "age",
+     "gte",
+     18
+    ],
+    [
+     "age",
+     "lte",
+     40
+    ],
+    [
+     "income_tax_payer",
+     "false"
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "Savings bank account",
+    "Mobile number"
+   ],
+   "apply": "https://npscra.proteantech.in/scheme-details.php",
+   "tags": [
+    "pension"
+   ],
+   "verified": null
+  },
+  {
+   "id": "pmjjby",
+   "name": "PM Jeevan Jyoti Bima Yojana",
+   "name_hi": "प्रधानमंत्री जीवन ज्योति बीमा योजना",
+   "benefit": "₹2 lakh life insurance for ₹436 a year, auto-debited from your bank account.",
+   "benefit_hi": "₹436 सालाना में ₹2 लाख का जीवन बीमा।",
+   "all": [
+    [
+     "age",
+     "gte",
+     18
+    ],
+    [
+     "age",
+     "lte",
+     50
+    ],
+    [
+     "has_bank_account",
+     "true"
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "Savings bank account"
+   ],
+   "apply": "https://jansuraksha.gov.in",
+   "tags": [
+    "insurance"
+   ],
+   "verified": null
+  },
+  {
+   "id": "pmsby",
+   "name": "PM Suraksha Bima Yojana",
+   "name_hi": "प्रधानमंत्री सुरक्षा बीमा योजना",
+   "benefit": "₹2 lakh accident insurance for ₹20 a year.",
+   "benefit_hi": "₹20 सालाना में ₹2 लाख का दुर्घटना बीमा।",
+   "all": [
+    [
+     "age",
+     "gte",
+     18
+    ],
+    [
+     "age",
+     "lte",
+     70
+    ],
+    [
+     "has_bank_account",
+     "true"
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "Savings bank account"
+   ],
+   "apply": "https://jansuraksha.gov.in",
+   "tags": [
+    "insurance"
+   ],
+   "verified": null
+  },
+  {
+   "id": "pmjdy",
+   "name": "PM Jan Dhan Yojana (zero-balance bank account)",
+   "name_hi": "प्रधानमंत्री जन धन योजना",
+   "benefit": "Free zero-balance bank account with a RuPay card, accident cover and an overdraft facility. You need this to receive most other benefits.",
+   "benefit_hi": "मुफ्त ज़ीरो-बैलेंस बैंक खाता, RuPay कार्ड और दुर्घटना बीमा। बाकी योजनाओं का पैसा इसी में आता है।",
+   "all": [
+    [
+     "has_bank_account",
+     "false"
+    ]
+   ],
+   "docs": [
+    "Aadhaar (or any officially valid ID)",
+    "Photo"
+   ],
+   "apply": "https://pmjdy.gov.in",
+   "tags": [
+    "banking"
+   ],
+   "verified": null
+  },
+  {
+   "id": "pm-sym",
+   "name": "PM Shram Yogi Maandhan (worker pension)",
+   "name_hi": "प्रधानमंत्री श्रम योगी मानधन",
+   "benefit": "₹3,000 a month pension after 60 for unorganised workers; the government matches your small monthly contribution.",
+   "benefit_hi": "असंगठित कामगारों के लिए 60 के बाद ₹3,000 महीना पेंशन।",
+   "all": [
+    [
+     "occupation",
+     "in",
+     [
+      "unorganised_worker",
+      "street_vendor",
+      "artisan",
+      "domestic_worker",
+      "construction_worker",
+      "driver"
+     ]
+    ],
+    [
+     "age",
+     "gte",
+     18
+    ],
+    [
+     "age",
+     "lte",
+     40
+    ],
+    [
+     "monthly_income",
+     "lte",
+     15000
+    ],
+    [
+     "has_epf_esic_nps",
+     "false"
+    ],
+    [
+     "income_tax_payer",
+     "false"
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "Savings bank account with IFSC"
+   ],
+   "apply": "https://maandhan.in",
+   "tags": [
+    "worker",
+    "pension"
+   ],
+   "verified": null
+  },
+  {
+   "id": "e-shram",
+   "name": "e-Shram card",
+   "name_hi": "ई-श्रम कार्ड",
+   "benefit": "Official registration as an unorganised worker: a UAN card, ₹2 lakh accident cover, and a route into worker welfare schemes.",
+   "benefit_hi": "असंगठित कामगार पंजीकरण: UAN कार्ड, ₹2 लाख दुर्घटना बीमा, और कल्याण योजनाओं तक पहुँच।",
+   "all": [
+    [
+     "occupation",
+     "in",
+     [
+      "unorganised_worker",
+      "street_vendor",
+      "artisan",
+      "domestic_worker",
+      "construction_worker",
+      "driver",
+      "farmer"
+     ]
+    ],
+    [
+     "age",
+     "gte",
+     16
+    ],
+    [
+     "age",
+     "lte",
+     59
+    ],
+    [
+     "has_epf_esic_nps",
+     "false"
+    ],
+    [
+     "income_tax_payer",
+     "false"
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "Mobile linked to Aadhaar",
+    "Bank account"
+   ],
+   "apply": "https://eshram.gov.in",
+   "tags": [
+    "worker"
+   ],
+   "verified": null
+  },
+  {
+   "id": "pm-svanidhi",
+   "name": "PM SVANidhi (street vendor loan)",
+   "name_hi": "पीएम स्वनिधि",
+   "benefit": "Collateral-free loans of ₹15,000, then ₹25,000, then ₹50,000 as you repay; a 7% interest subsidy, cashback on digital payments, and a UPI-linked RuPay credit card after on-time repayment.",
+   "benefit_hi": "बिना गारंटी ऋण: ₹15,000, फिर ₹25,000, फिर ₹50,000; 7% ब्याज सब्सिडी, डिजिटल भुगतान पर कैशबैक, और समय पर चुकाने पर UPI RuPay क्रेडिट कार्ड।",
+   "all": [
+    [
+     "occupation",
+     "eq",
+     "street_vendor"
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "Vending certificate or letter of recommendation from the urban local body",
+    "Bank account"
+   ],
+   "apply": "https://pmsvanidhi.mohua.gov.in",
+   "tags": [
+    "vendor",
+    "loan"
+   ],
+   "verified": null
+  },
+  {
+   "id": "pm-vishwakarma",
+   "name": "PM Vishwakarma",
+   "name_hi": "पीएम विश्वकर्मा",
+   "benefit": "For traditional artisans (carpenter, tailor, potter, blacksmith, cobbler and more): skill training with a stipend, a ₹15,000 toolkit incentive, and loans up to ₹3 lakh at 5%.",
+   "benefit_hi": "पारंपरिक कारीगरों के लिए: प्रशिक्षण, ₹15,000 टूलकिट, और 5% पर ₹3 लाख तक ऋण।",
+   "all": [
+    [
+     "occupation",
+     "eq",
+     "artisan"
+    ],
+    [
+     "age",
+     "gte",
+     18
+    ],
+    [
+     "govt_employee",
+     "false"
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "Mobile number",
+    "Bank account",
+    "Ration card"
+   ],
+   "apply": "https://pmvishwakarma.gov.in",
+   "tags": [
+    "artisan",
+    "loan",
+    "skill"
+   ],
+   "verified": null
+  },
+  {
+   "id": "mudra",
+   "name": "PM Mudra Yojana (small business loan)",
+   "name_hi": "प्रधानमंत्री मुद्रा योजना",
+   "benefit": "Collateral-free business loans: Shishu up to ₹50,000, Kishor ₹50,000–5 lakh, Tarun ₹5–10 lakh (Tarun Plus up to ₹20 lakh after repaying a Tarun loan).",
+   "benefit_hi": "बिना गारंटी व्यापार ऋण: शिशु ₹50,000 तक, किशोर ₹5 लाख तक, तरुण ₹10 लाख तक (चुकाने के बाद तरुण प्लस ₹20 लाख तक)।",
+   "all": [
+    [
+     "occupation",
+     "in",
+     [
+      "self_employed",
+      "street_vendor",
+      "artisan",
+      "unemployed"
+     ]
+    ],
+    [
+     "age",
+     "gte",
+     18
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "PAN",
+    "Business plan / quotation",
+    "Bank statements if any"
+   ],
+   "apply": "https://www.jansamarth.in",
+   "tags": [
+    "business",
+    "loan"
+   ],
+   "verified": null
+  },
+  {
+   "id": "standup-india",
+   "name": "Stand-Up India",
+   "name_hi": "स्टैंड-अप इंडिया",
+   "benefit": "Bank loans from ₹10 lakh to ₹1 crore to start a new business, for SC/ST and women entrepreneurs.",
+   "benefit_hi": "SC/ST और महिला उद्यमियों के लिए नया व्यवसाय शुरू करने हेतु ₹10 लाख से ₹1 करोड़ तक ऋण।",
+   "any": [
+    [
+     [
+      "gender",
+      "eq",
+      "female"
+     ],
+     [
+      "age",
+      "gte",
+      18
+     ],
+     [
+      "wants_business_loan",
+      "true"
+     ]
+    ],
+    [
+     [
+      "social_category",
+      "in",
+      [
+       "SC",
+       "ST"
+      ]
+     ],
+     [
+      "age",
+      "gte",
+      18
+     ],
+     [
+      "wants_business_loan",
+      "true"
+     ]
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "PAN",
+    "Caste certificate (SC/ST)",
+    "Project report"
+   ],
+   "apply": "https://www.standupmitra.in",
+   "tags": [
+    "business",
+    "loan",
+    "women"
+   ],
+   "verified": null
+  },
+  {
+   "id": "pmkvy",
+   "name": "PM Kaushal Vikas Yojana (free skill training)",
+   "name_hi": "प्रधानमंत्री कौशल विकास योजना",
+   "benefit": "Free short-term skill training with a government certificate and placement help.",
+   "benefit_hi": "मुफ्त कौशल प्रशिक्षण, सरकारी प्रमाणपत्र और नौकरी में मदद।",
+   "all": [
+    [
+     "age",
+     "gte",
+     15
+    ],
+    [
+     "age",
+     "lte",
+     45
+    ],
+    [
+     "occupation",
+     "in",
+     [
+      "unemployed",
+      "student",
+      "unorganised_worker",
+      "domestic_worker",
+      "construction_worker"
+     ]
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "Bank account",
+    "Education certificates if any"
+   ],
+   "apply": "https://www.skillindiadigital.gov.in",
+   "tags": [
+    "skill",
+    "youth"
+   ],
+   "verified": null
+  },
+  {
+   "id": "pm-internship",
+   "name": "PM Internship Scheme",
+   "name_hi": "पीएम इंटर्नशिप योजना",
+   "benefit": "12-month internship at a top company with a monthly stipend and a one-time grant. Open to ages 18–25 who are not in a full-time job; final-year students can apply with a college NOC.",
+   "benefit_hi": "बड़ी कंपनी में 12 महीने की इंटर्नशिप, मासिक स्टाइपेंड और एकमुश्त अनुदान। 18–25 वर्ष; अंतिम वर्ष के छात्र कॉलेज NOC के साथ।",
+   "all": [
+    [
+     "age",
+     "gte",
+     18
+    ],
+    [
+     "age",
+     "lte",
+     25
+    ],
+    [
+     "occupation",
+     "in",
+     [
+      "unemployed",
+      "student"
+     ]
+    ],
+    [
+     "annual_income",
+     "lte",
+     800000
+    ],
+    [
+     "govt_employee",
+     "false"
+    ]
+   ],
+   "docs": [
+    "Aadhaar",
+    "Education certificates (10th/12th/ITI/diploma/degree)",
+    "Bank account"
+   ],
+   "apply": "https://pminternship.mca.gov.in",
+   "tags": [
+    "youth",
+    "jobs"
+   ],
+   "verified": null
+  },
+  {
+   "id": "nsp-postmatric-sc",
+   "name": "Post-Matric Scholarship for SC students",
+   "name_hi": "अनुसूचित जाति पोस्ट-मैट्रिक छात्रवृत्ति",
+   "benefit": "Pays tuition and compulsory fees plus a monthly allowance for class 11 onwards, including college.",
+   "benefit_hi": "कक्षा 11 से आगे (कॉलेज सहित) फीस और मासिक भत्ता।",
+   "all": [
+    [
+     "occupation",
+     "eq",
+     "student"
+    ],
+    [
+     "social_category",
+     "eq",
+     "SC"
+    ],
+    [
+     "study_level",
+     "in",
+     [
+      "11-12",
+      "diploma",
+      "ug",
+      "pg"
+     ]
+    ],
+    [
+     "annual_income",
+     "lte",
+     250000
+    ]
+   ],
+   "docs": [
+    "Caste certificate",
+    "Income certificate",
+    "Previous marksheet",
+    "Fee receipt",
+    "Aadhaar-linked bank account"
+   ],
+   "apply": "https://scholarships.gov.in",
+   "tags": [
+    "student",
+    "scholarship"
+   ],
+   "verified": null
+  },
+  {
+   "id": "nsp-postmatric-st",
+   "name": "Post-Matric Scholarship for ST students",
+   "name_hi": "अनुसूचित जनजाति पोस्ट-मैट्रिक छात्रवृत्ति",
+   "benefit": "Pays fees and a maintenance allowance for class 11 onwards, including college.",
+   "benefit_hi": "कक्षा 11 से आगे फीस और भत्ता।",
+   "all": [
+    [
+     "occupation",
+     "eq",
+     "student"
+    ],
+    [
+     "social_category",
+     "eq",
+     "ST"
+    ],
+    [
+     "study_level",
+     "in",
+     [
+      "11-12",
+      "diploma",
+      "ug",
+      "pg"
+     ]
+    ],
+    [
+     "annual_income",
+     "lte",
+     250000
+    ]
+   ],
+   "docs": [
+    "Tribe certificate",
+    "Income certificate",
+    "Marksheet",
+    "Fee receipt",
+    "Bank account"
+   ],
+   "apply": "https://scholarships.gov.in",
+   "tags": [
+    "student",
+    "scholarship"
+   ],
+   "verified": null
+  },
+  {
+   "id": "pm-yasasvi-post",
+   "name": "PM YASASVI Post-Matric Scholarship (OBC/EBC/DNT)",
+   "name_hi": "पीएम यशस्वी पोस्ट-मैट्रिक छात्रवृत्ति",
+   "benefit": "Fees and an allowance for OBC, EBC and DNT students from class 11 onwards.",
+   "benefit_hi": "OBC/EBC/DNT छात्रों के लिए कक्षा 11 से आगे फीस और भत्ता।",
+   "all": [
+    [
+     "occupation",
+     "eq",
+     "student"
+    ],
+    [
+     "social_category",
+     "eq",
+     "OBC"
+    ],
+    [
+     "study_level",
+     "in",
+     [
+      "11-12",
+      "diploma",
+      "ug",
+      "pg"
+     ]
+    ],
+    [
+     "annual_income",
+     "lte",
+     250000
+    ]
+   ],
+   "docs": [
+    "OBC certificate",
+    "Income certificate",
+    "Marksheet",
+    "Bank account"
+   ],
+   "apply": "https://scholarships.gov.in",
+   "tags": [
+    "student",
+    "scholarship"
+   ],
+   "verified": null
+  },
+  {
+   "id": "nsp-prematric-sc",
+   "name": "Pre-Matric Scholarship for SC students (class 9–10)",
+   "name_hi": "अनुसूचित जाति प्री-मैट्रिक छात्रवृत्ति",
+   "benefit": "Annual scholarship for SC students in classes 9 and 10.",
+   "benefit_hi": "कक्षा 9–10 के SC छात्रों के लिए वार्षिक छात्रवृत्ति।",
+   "all": [
+    [
+     "occupation",
+     "eq",
+     "student"
+    ],
+    [
+     "social_category",
+     "eq",
+     "SC"
+    ],
+    [
+     "study_level",
+     "eq",
+     "9-10"
+    ],
+    [
+     "annual_income",
+     "lte",
+     250000
+    ]
+   ],
+   "docs": [
+    "Caste certificate",
+    "Income certificate",
+    "School certificate",
+    "Bank account"
+   ],
+   "apply": "https://scholarships.gov.in",
+   "tags": [
+    "student",
+    "scholarship"
+   ],
+   "verified": null
+  },
+  {
+   "id": "csss",
+   "name": "Central Sector Scholarship for College Students",
+   "name_hi": "केंद्रीय क्षेत्र छात्रवृत्ति योजना",
+   "benefit": "₹12,000 a year in college (₹20,000 for postgraduate) if you were above the 80th percentile of your class 12 board.",
+   "benefit_hi": "12वीं में अच्छे अंक वालों को कॉलेज में ₹12,000 सालाना (PG में ₹20,000)।",
+   "all": [
+    [
+     "occupation",
+     "eq",
+     "student"
+    ],
+    [
+     "study_level",
+     "in",
+     [
+      "ug",
+      "pg"
+     ]
+    ],
+    [
+     "class12_top20",
+     "true"
+    ],
+    [
+     "annual_income",
+     "lte",
+     450000
+    ]
+   ],
+   "docs": [
+    "Class 12 marksheet",
+    "Income certificate",
+    "College admission proof",
+    "Bank account"
+   ],
+   "apply": "https://scholarships.gov.in",
+   "tags": [
+    "student",
+    "scholarship",
+    "merit"
+   ],
+   "verified": null
+  },
+  {
+   "id": "aicte-pragati",
+   "name": "AICTE Pragati Scholarship (girls in technical education)",
+   "name_hi": "एआईसीटीई प्रगति छात्रवृत्ति (छात्राओं के लिए)",
+   "benefit": "₹50,000 a year for girls in an AICTE-approved diploma or degree course.",
+   "benefit_hi": "AICTE मान्य डिप्लोमा/डिग्री में पढ़ रही छात्राओं को ₹50,000 सालाना।",
+   "all": [
+    [
+     "occupation",
+     "eq",
+     "student"
+    ],
+    [
+     "gender",
+     "eq",
+     "female"
+    ],
+    [
+     "study_level",
+     "in",
+     [
+      "diploma",
+      "ug"
+     ]
+    ],
+    [
+     "technical_course",
+     "true"
+    ],
+    [
+     "annual_income",
+     "lte",
+     800000
+    ]
+   ],
+   "docs": [
+    "Admission letter",
+    "Income certificate",
+    "Class 10/12 marksheets",
+    "Aadhaar",
+    "Bank account"
+   ],
+   "apply": "https://scholarships.gov.in",
+   "tags": [
+    "student",
+    "scholarship",
+    "women"
+   ],
+   "verified": null
+  },
+  {
+   "id": "aicte-saksham",
+   "name": "AICTE Saksham Scholarship (students with disability)",
+   "name_hi": "एआईसीटीई सक्षम छात्रवृत्ति",
+   "benefit": "₹50,000 a year for students with 40%+ disability in an AICTE-approved course.",
+   "benefit_hi": "40%+ दिव्यांग छात्रों को AICTE मान्य कोर्स में ₹50,000 सालाना।",
+   "all": [
+    [
+     "occupation",
+     "eq",
+     "student"
+    ],
+    [
+     "has_disability",
+     "true"
+    ],
+    [
+     "study_level",
+     "in",
+     [
+      "diploma",
+      "ug"
+     ]
+    ],
+    [
+     "technical_course",
+     "true"
+    ],
+    [
+     "annual_income",
+     "lte",
+     800000
+    ]
+   ],
+   "docs": [
+    "Disability certificate",
+    "Admission letter",
+    "Income certificate",
+    "Bank account"
+   ],
+   "apply": "https://scholarships.gov.in",
+   "tags": [
+    "student",
+    "scholarship",
+    "disability"
+   ],
+   "verified": null
+  },
+  {
+   "id": "nmmss",
+   "name": "National Means-cum-Merit Scholarship",
+   "name_hi": "राष्ट्रीय साधन-सह-योग्यता छात्रवृत्ति",
+   "benefit": "₹12,000 a year from class 9 to 12 for students who clear the NMMS exam in class 8.",
+   "benefit_hi": "कक्षा 8 में NMMS परीक्षा पास करने पर कक्षा 9 से 12 तक ₹12,000 सालाना।",
+   "all": [
+    [
+     "occupation",
+     "eq",
+     "student"
+    ],
+    [
+     "study_level",
+     "in",
+     [
+      "8",
+      "9-10",
+      "11-12"
+     ]
+    ],
+    [
+     "annual_income",
+     "lte",
+     350000
+    ]
+   ],
+   "docs": [
+    "NMMS exam result",
+    "Income certificate",
+    "School certificate",
+    "Bank account"
+   ],
+   "apply": "https://scholarships.gov.in",
+   "tags": [
+    "student",
+    "scholarship",
+    "merit"
+   ],
+   "verified": null
+  },
+  {
+   "id": "ignoaps",
+   "name": "Old Age Pension (IGNOAPS)",
+   "name_hi": "इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन",
+   "benefit": "Monthly pension for people aged 60+ from poor households (central share ₹200–500; most states add more).",
+   "benefit_hi": "गरीब परिवार के 60+ उम्र के लोगों को मासिक पेंशन (राज्य अतिरिक्त राशि जोड़ते हैं)।",
+   "all": [
+    [
+     "age",
+     "gte",
+     60
+    ],
+    [
+     "is_bpl",
+     "true"
+    ]
+   ],
+   "likely_if": [
+    [
+     "age",
+     "gte",
+     60
+    ]
+   ],
+   "docs": [
+    "Age proof",
+    "BPL card",
+    "Aadhaar",
+    "Bank or post office account"
+   ],
+   "apply": "https://nsap.dord.gov.in",
+   "tags": [
+    "pension",
+    "elderly"
+   ],
+   "verified": null
+  },
+  {
+   "id": "ignwps",
+   "name": "Widow Pension (IGNWPS)",
+   "name_hi": "इंदिरा गांधी राष्ट्रीय विधवा पेंशन",
+   "benefit": "Monthly pension for widows aged 40–79 from poor households (states add a top-up).",
+   "benefit_hi": "गरीब परिवार की 40–79 वर्ष की विधवाओं को मासिक पेंशन।",
+   "all": [
+    [
+     "gender",
+     "eq",
+     "female"
+    ],
+    [
+     "is_widow",
+     "true"
+    ],
+    [
+     "age",
+     "gte",
+     40
+    ],
+    [
+     "age",
+     "lte",
+     79
+    ],
+    [
+     "is_bpl",
+     "true"
+    ]
+   ],
+   "likely_if": [
+    [
+     "is_widow",
+     "true"
+    ]
+   ],
+   "docs": [
+    "Husband's death certificate",
+    "BPL card",
+    "Aadhaar",
+    "Bank account"
+   ],
+   "apply": "https://nsap.dord.gov.in",
+   "tags": [
+    "pension",
+    "women"
+   ],
+   "verified": null
+  },
+  {
+   "id": "igndps",
+   "name": "Disability Pension (IGNDPS)",
+   "name_hi": "इंदिरा गांधी राष्ट्रीय दिव्यांग पेंशन",
+   "benefit": "Monthly pension for people aged 18–79 with severe disability (80%+) from poor households.",
+   "benefit_hi": "गरीब परिवार के 18–79 वर्ष के गंभीर दिव्यांग (80%+) लोगों को मासिक पेंशन।",
+   "all": [
+    [
+     "has_disability",
+     "true"
+    ],
+    [
+     "age",
+     "gte",
+     18
+    ],
+    [
+     "age",
+     "lte",
+     79
+    ],
+    [
+     "is_bpl",
+     "true"
+    ]
+   ],
+   "likely_if": [
+    [
+     "has_disability",
+     "true"
+    ]
+   ],
+   "docs": [
+    "Disability certificate (UDID)",
+    "BPL card",
+    "Aadhaar",
+    "Bank account"
+   ],
+   "apply": "https://nsap.dord.gov.in",
+   "tags": [
+    "pension",
+    "disability"
+   ],
+   "verified": null
+  },
+  {
+   "id": "nfsa",
+   "name": "Free ration (PM Garib Kalyan Anna Yojana / NFSA)",
+   "name_hi": "मुफ्त राशन (प्रधानमंत्री गरीब कल्याण अन्न योजना)",
+   "benefit": "5 kg of free food grain per person every month for priority households; 35 kg per family for Antyodaya households.",
+   "benefit_hi": "प्राथमिकता वाले परिवारों को हर व्यक्ति 5 किलो मुफ्त अनाज हर महीने।",
+   "all": [
+    [
+     "has_ration_card",
+     "false"
+    ],
+    [
+     "annual_income",
+     "lte",
+     200000
+    ]
+   ],
+   "likely_if": [
+    [
+     "annual_income",
+     "lte",
+     200000
+    ]
+   ],
+   "docs": [
+    "Aadhaar of all members",
+    "Income certificate",
+    "Address proof",
+    "Photo"
+   ],
+   "apply": "https://nfsa.gov.in",
+   "tags": [
+    "food"
+   ],
+   "verified": null
+  },
+  {
+   "id": "pm-surya-ghar",
+   "name": "PM Surya Ghar (rooftop solar)",
+   "name_hi": "पीएम सूर्य घर मुफ्त बिजली योजना",
+   "benefit": "Subsidy of up to ₹78,000 for rooftop solar: up to 300 units of free electricity a month.",
+   "benefit_hi": "छत पर सोलर लगाने पर ₹78,000 तक सब्सिडी, हर महीने 300 यूनिट तक मुफ्त बिजली।",
+   "all": [
+    [
+     "has_pucca_house",
+     "true"
+    ],
+    [
+     "owns_house",
+     "true"
+    ]
+   ],
+   "docs": [
+    "Electricity bill",
+    "Proof of house ownership",
+    "Bank account"
+   ],
+   "apply": "https://pmsuryaghar.gov.in",
+   "tags": [
+    "energy",
+    "household"
+   ],
+   "verified": null
+  },
+  {
+   "id": "vb-g-ram-g",
+   "name": "Rural job guarantee (VB-G RAM G, replaced MGNREGA)",
+   "name_hi": "ग्रामीण रोज़गार गारंटी (VB-G RAM G, मनरेगा की जगह)",
+   "benefit": "Up to 125 days a year of guaranteed paid work for rural households whose adults are willing to do unskilled manual work.",
+   "benefit_hi": "ग्रामीण परिवारों को साल में 125 दिन तक गारंटीशुदा मज़दूरी वाला काम।",
+   "all": [
+    [
+     "area",
+     "eq",
+     "rural"
+    ],
+    [
+     "age",
+     "gte",
+     18
+    ]
+   ],
+   "likely_if": [
+    [
+     "area",
+     "eq",
+     "rural"
+    ]
+   ],
+   "docs": [
+    "Job card (apply at your gram panchayat)",
+    "Aadhaar",
+    "Bank or post office account"
+   ],
+   "apply": "https://rural.gov.in",
+   "tags": [
+    "worker",
+    "rural"
+   ],
+   "verified": null
+  },
+  {
+   "id": "pm-vidyalaxmi",
+   "name": "PM Vidyalaxmi (education loan)",
+   "name_hi": "पीएम विद्यालक्ष्मी (शिक्षा ऋण)",
+   "benefit": "Collateral-free education loan for students admitted to listed top institutions; 3% interest subsidy on loans up to ₹10 lakh if family income is up to ₹8 lakh.",
+   "benefit_hi": "चुनिंदा शीर्ष संस्थानों में दाखिले पर बिना गारंटी शिक्षा ऋण; ₹8 लाख तक आय पर ₹10 लाख तक के ऋण पर 3% ब्याज सब्सिडी।",
+   "all": [
+    [
+     "occupation",
+     "eq",
+     "student"
+    ],
+    [
+     "study_level",
+     "in",
+     [
+      "ug",
+      "pg"
+     ]
+    ],
+    [
+     "annual_income",
+     "lte",
+     800000
+    ]
+   ],
+   "likely_if": [
+    [
+     "occupation",
+     "eq",
+     "student"
+    ]
+   ],
+   "docs": [
+    "Admission letter",
+    "Income certificate",
+    "Aadhaar",
+    "Fee structure"
+   ],
+   "apply": "https://www.pmvidyalaxmi.co.in",
+   "tags": [
+    "student",
+    "loan"
+   ],
+   "verified": null
+  }
+ ]
+}

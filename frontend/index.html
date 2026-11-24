@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>योजना साथी · Yojana Saathi</title>
+<meta name="description" content="Speak in Hindi or English and find the government schemes and scholarships you qualify for.">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%230f3d2e'/><path d='M20 34l8 8 16-18' stroke='%23f2b134' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+:root{
+  --bg:#f6f3ec; --surface:#ffffff; --ink:#1b1f1d; --muted:#5d6661; --line:#e2ddd1;
+  --brand:#0f3d2e; --brand-ink:#ffffff; --accent:#f2b134; --ok:#1f7a4d; --ok-bg:#e3f3ea;
+  --maybe:#8a5a00; --maybe-bg:#fbf0d6; --you:#0f3d2e; --you-ink:#fff; --bot:#ffffff;
+  --radius:18px; --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1412;--surface:#18201c;--ink:#eef2ef;--muted:#9aa7a0;--line:#26302b;--brand:#1f6b50;
+  --accent:#f2b134;--ok:#5fd39a;--ok-bg:#16301f;--maybe:#f2c86b;--maybe-bg:#302712;--you:#1f6b50;--bot:#18201c}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans","Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--brand);color:var(--brand-ink);padding:12px 16px calc(12px);display:flex;align-items:center;gap:12px}
+header .logo{width:36px;height:36px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:#0f3d2e;font-weight:800}
+header h1{font-size:18px;margin:0;line-height:1.2}
+header small{display:block;opacity:.8;font-weight:400;font-size:12px}
+.lang{margin-left:auto;display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px}
+.lang button{border:0;background:transparent;color:#fff;padding:6px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:var(--brand);font-weight:700}
+main{max-width:720px;margin:0 auto;padding:16px 16px 180px}
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.hero h2{margin:0 0 6px;font-size:22px;line-height:1.25}
+.hero p{margin:0;color:var(--muted)}
+.examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--brand)}
+.log{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;box-shadow:var(--shadow);white-space:pre-wrap}
+.msg.you{align-self:flex-end;background:var(--you);color:var(--you-ink);border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--bot);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg .heard{display:block;font-size:12px;opacity:.75;margin-bottom:2px}
+.q{align-self:stretch;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.q .qt{font-weight:700;margin-bottom:10px;font-size:17px}
+.q .opts{display:flex;flex-wrap:wrap;gap:8px}
+.q .opts button{border:1.5px solid var(--brand);background:transparent;color:var(--ink);border-radius:12px;padding:10px 14px;font:inherit;cursor:pointer;min-height:44px}
+.q .opts button.primary{background:var(--brand);color:#fff}
+.q .opts button.skip{border-color:var(--line);color:var(--muted)}
+.q form{display:flex;gap:8px}
+.q input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:var(--bg);color:var(--ink)}
+.results{margin-top:18px;display:flex;flex-direction:column;gap:12px}
+.results h3{margin:8px 0 0;font-size:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.card .top{display:flex;gap:10px;align-items:flex-start}
+.card h4{margin:0;font-size:17px;line-height:1.3;flex:1}
+.badge{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.badge.eligible{background:var(--ok-bg);color:var(--ok)}
+.badge.likely{background:var(--maybe-bg);color:var(--maybe)}
+.card p{margin:8px 0 0}
+.card details{margin-top:10px}
+.card summary{cursor:pointer;color:var(--brand);font-weight:600}
+@media (prefers-color-scheme:dark){.card summary{color:var(--accent)}}
+.card ul{margin:8px 0 0;padding-left:20px}
+.card .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;min-height:44px}
+.btn.apply{background:var(--accent);color:#1b1f1d;border:0}
+.btn.listen{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.dock{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(to top,var(--bg) 70%,transparent);padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.dock .inner{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.dock input{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:14px 18px;font:inherit;box-shadow:var(--shadow)}
+.mic{width:64px;height:64px;flex:none;border-radius:50%;border:0;background:var(--brand);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px rgba(15,61,46,.35);transition:transform .15s}
+.mic:active{transform:scale(.96)}
+.mic.rec{background:#c0392b;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(192,57,43,.5)}100%{box-shadow:0 0 0 18px rgba(192,57,43,0)}}
+@media (prefers-reduced-motion:reduce){.mic.rec{animation:none}}
+.send{width:48px;height:48px;flex:none;border-radius:50%;border:0;background:var(--accent);color:#1b1f1d;cursor:pointer;font-size:20px}
+.hint{text-align:center;color:var(--muted);font-size:12px;margin-top:6px}
+.typing{color:var(--muted);font-style:italic}
+.foot{color:var(--muted);font-size:12px;margin-top:24px;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true">स</div>
+  <h1><span data-t="title">योजना साथी</span><small data-t="tag">आपकी सरकारी योजनाओं का साथी</small></h1>
+  <div class="lang" role="group" aria-label="Language">
+    <button id="l-hi" aria-pressed="true">हिंदी</button>
+    <button id="l-en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main>
+  <section class="hero" id="hero">
+    <h2 data-t="h2">बोलिए, और जानिए आपको कौन-सी सरकारी योजनाएँ मिल सकती हैं</h2>
+    <p data-t="sub">माइक दबाइए और अपने बारे में बताइए: उम्र, काम, गाँव या शहर, परिवार की आमदनी। हम कोई नाम, फ़ोन या आधार नहीं पूछते।</p>
+    <div class="examples" id="examples"></div>
+  </section>
+  <div class="log" id="log" aria-live="polite"></div>
+  <div class="results" id="results"></div>
+  <p class="foot" data-t="foot">नियम सरकारी वेबसाइटों से लिए गए हैं। आवेदन हमेशा आधिकारिक पोर्टल पर करें।</p>
+</main>
+<div class="dock">
+  <div class="inner">
+    <label class="sr" for="text">Type</label>
+    <input id="text" autocomplete="off" placeholder="यहाँ लिखें या माइक दबाएँ…">
+    <button class="send" id="send" aria-label="Send">➤</button>
+    <button class="mic" id="mic" aria-label="Speak">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+  </div>
+  <div class="hint" id="hint" data-t="hint">माइक दबाइए, बोलिए, फिर दोबारा दबाइए</div>
+</div>
+<script src="config.js"></script>
+<script>
+const API = (window.YS_CONFIG && window.YS_CONFIG.api) || "/api";
+const T = {
+  hi:{title:"योजना साथी",tag:"आपकी सरकारी योजनाओं का साथी",h2:"बोलिए, और जानिए आपको कौन-सी सरकारी योजनाएँ मिल सकती हैं",
+      sub:"माइक दबाइए और अपने बारे में बताइए: उम्र, काम, गाँव या शहर, परिवार की आमदनी। हम कोई नाम, फ़ोन या आधार नहीं पूछते।",
+      foot:"नियम सरकारी वेबसाइटों से लिए गए हैं। आवेदन हमेशा आधिकारिक पोर्टल पर करें।",hint:"माइक दबाइए, बोलिए, फिर दोबारा दबाइए",
+      ph:"यहाँ लिखें या माइक दबाएँ…",eligible:"पात्र",likely:"संभवतः पात्र",docs:"ज़रूरी कागज़",apply:"आवेदन करें",listen:"सुनें",
+      yes:"हाँ",no:"नहीं",skip:"पता नहीं",ok:"ठीक",found:"आपके लिए योजनाएँ",listening:"सुन रहे हैं…",thinking:"सोच रहे हैं…",
+      ex:["मैं यूपी के गाँव से किसान हूँ, 35 साल, दो एकड़ ज़मीन, सालाना आमदनी डेढ़ लाख","main thela lagata hoon delhi mein, 28 saal, mahine ka 12000 kamata hoon","मेरी बेटी 6 साल की है, मैं गृहिणी हूँ, गैस कनेक्शन नहीं है"],
+      mic:"माइक की अनुमति नहीं मिली। आप लिखकर भी बता सकते हैं।",err:"कुछ गड़बड़ हुई, फिर कोशिश करें।"},
+  en:{title:"Yojana Saathi",tag:"Your guide to government schemes",h2:"Speak, and find out which government schemes you qualify for",
+      sub:"Tap the mic and tell us about yourself: age, work, village or city, family income. We never ask for your name, phone or Aadhaar.",
+      foot:"Rules are taken from official government sites. Always apply on the official portal.",hint:"Tap the mic, speak, tap again",
+      ph:"Type here or tap the mic…",eligible:"Eligible",likely:"Likely eligible",docs:"Documents you need",apply:"Apply",listen:"Listen",
+      yes:"Yes",no:"No",skip:"Not sure",ok:"OK",found:"Schemes for you",listening:"Listening…",thinking:"Thinking…",
+      ex:["I'm a 19 year old girl from Bihar, SC category, doing BTech, family income 2 lakh","I am a 62 year old widow in a village, we have a BPL card","I'm a carpenter in Jaipur, 30 years old, I want a loan for tools"],
+      mic:"Microphone permission was not given. You can type instead.",err:"Something went wrong, please try again."}
+};
+let lang = "hi", session = null, busy = false;
+const $ = s => document.querySelector(s);
+const log = $("#log"), results = $("#results");
+
+function setLang(l){
+  lang = l; document.documentElement.lang = l;
+  $("#l-hi").setAttribute("aria-pressed", l==="hi"); $("#l-en").setAttribute("aria-pressed", l==="en");
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = T[l][el.dataset.t]; });
+  $("#text").placeholder = T[l].ph;
+  const ex = $("#examples"); ex.innerHTML = "";
+  T[l].ex.forEach(e => { const b = document.createElement("button"); b.className="chip"; b.textContent = "“"+e+"”"; b.onclick = () => send({text:e}); ex.appendChild(b); });
+}
+$("#l-hi").onclick = () => setLang("hi"); $("#l-en").onclick = () => setLang("en");
+
+function bubble(cls, text, heard){
+  const d = document.createElement("div"); d.className = "msg " + cls;
+  if (heard){ const h = document.createElement("span"); h.className="heard"; h.textContent = "🎙 " + heard; d.appendChild(h); }
+  d.appendChild(document.createTextNode(text)); log.appendChild(d); d.scrollIntoView({behavior:"smooth",block:"end"}); return d;
+}
+
+async function api(path, body){
+  const r = await fetch(API + path, {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error(r.status); return r.json();
+}
+
+async function send(payload){
+  if (busy) return; busy = true;
+  document.querySelectorAll(".q").forEach(q => q.remove());
+  if (payload.text) bubble("you", payload.text);
+  if (payload.answerLabel) bubble("you", payload.answerLabel);
+  const wait = bubble("bot typing", T[lang].thinking);
+  try{
+    const out = await api(payload.audio ? "/voice" : "/chat", {session, lang, text: payload.text, answer: payload.answer, audio: payload.audio, format: payload.format});
+    wait.remove(); render(out);
+  }catch(e){ wait.textContent = T[lang].err; }
+  busy = false;
+}
+
+function render(out){
+  session = out.session;
+  if (out.heard !== undefined) bubble("you", out.heard || "…", "");
+  bubble("bot", out.summary);
+  results.innerHTML = "";
+  if (out.results.length){
+    const h = document.createElement("h3"); h.textContent = T[lang].found + " (" + out.results.length + ")"; results.appendChild(h);
+    out.results.forEach(c => results.appendChild(card(c)));
+  }
+  if (out.question) ask(out.question);
+  speakText(out.summary + (out.question ? " " + out.question.text : ""));
+}
+
+function card(c){
+  const d = document.createElement("article"); d.className = "card";
+  d.innerHTML = `<div class="top"><h4></h4><span class="badge ${c.status}">${T[lang][c.status]}</span></div><p class="ben"></p>
+  <details><summary>${T[lang].docs}</summary><ul></ul></details>
+  <div class="acts"><a class="btn apply" target="_blank" rel="noopener">${T[lang].apply} ↗</a><button class="btn listen">🔊 ${T[lang].listen}</button></div>`;
+  d.querySelector("h4").textContent = c.name; d.querySelector(".ben").textContent = c.benefit;
+  c.docs.forEach(x => { const li = document.createElement("li"); li.textContent = x; d.querySelector("ul").appendChild(li); });
+  d.querySelector(".apply").href = c.apply;
+  d.querySelector(".listen").onclick = () => speakText(c.name + ". " + c.benefit);
+  return d;
+}
+
+function ask(q){
+  const box = document.createElement("div"); box.className = "q";
+  const t = document.createElement("div"); t.className = "qt"; t.textContent = q.text; box.appendChild(t);
+  const opts = document.createElement("div"); opts.className = "opts";
+  const add = (label, value, cls) => { const b = document.createElement("button"); b.textContent = label; if (cls) b.className = cls;
+    b.onclick = () => send({answer:{field:q.field, value}, answerLabel: label}); opts.appendChild(b); };
+  if (q.type === "bool"){ add(T[lang].yes, true, "primary"); add(T[lang].no, false); }
+  else if (q.type === "choice"){ q.options.forEach(o => add(o.label, o.value)); }
+  if (q.type === "number" || q.type === "acres"){
+    const f = document.createElement("form"); const i = document.createElement("input"); i.inputMode = "decimal"; i.required = true;
+    const b = document.createElement("button"); b.className = "btn apply"; b.textContent = T[lang].ok;
+    f.append(i, b); f.onsubmit = e => { e.preventDefault(); send({answer:{field:q.field, value:i.value}, answerLabel:i.value}); };
+    box.appendChild(f);
+  }
+  add(T[lang].skip, null, "skip"); box.appendChild(opts);
+  log.appendChild(box); box.scrollIntoView({behavior:"smooth",block:"end"});
+}
+
+// Voice out: Amazon Polly through the API, with the browser voice as a fallback.
+let audio;
+async function speakText(text){
+  try{
+    const out = await api("/speak", {text, lang});
+    if (audio) audio.pause(); audio = new Audio("data:audio/mp3;base64," + out.audio); await audio.play();
+  }catch(e){
+    if ("speechSynthesis" in window){ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang==="hi"?"hi-IN":"en-IN"; speechSynthesis.speak(u); }
+  }
+}
+
+// Voice in: record a short clip and send it to Amazon Transcribe through the API.
+let rec, chunks = [];
+$("#mic").onclick = async () => {
+  if (rec && rec.state === "recording"){ rec.stop(); return; }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    const type = ["audio/webm","audio/mp4","audio/ogg"].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
+    rec = new MediaRecorder(stream, type ? {mimeType:type} : undefined); chunks = [];
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop()); $("#mic").classList.remove("rec"); $("#hint").textContent = T[lang].hint;
+      const blob = new Blob(chunks, {type: rec.mimeType}); const buf = await blob.arrayBuffer();
+      let s = ""; new Uint8Array(buf).forEach(b => s += String.fromCharCode(b));
+      const fmt = rec.mimeType.includes("mp4") ? "mp4" : rec.mimeType.includes("ogg") ? "ogg" : "webm";
+      send({audio: btoa(s), format: fmt});
+    };
+    rec.start(); $("#mic").classList.add("rec"); $("#hint").textContent = T[lang].listening;
+    setTimeout(() => rec && rec.state === "recording" && rec.stop(), 20000);
+  }catch(e){ bubble("bot", T[lang].mic); }
+};
+$("#send").onclick = () => { const v = $("#text").value.trim(); if (v){ $("#text").value = ""; send({text:v}); } };
+$("#text").addEventListener("keydown", e => { if (e.key === "Enter") $("#send").click(); });
+setLang("hi");
+</script>
+</body>
+</html>
