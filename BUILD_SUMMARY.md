@@ -47,7 +47,7 @@ All of it is defined in one AWS SAM template (`template.yaml`) and deployed with
 - **Free Tier friendly.** Lambda, API Gateway, DynamoDB, S3 and CloudFront sit within free-tier limits at demo scale. Transcribe and Polly are the main costs (see below).
 
 ## Development process
-1. Collected central schemes from official portals and wrote each one as explicit rules with official links. Teammates then cross-checked thresholds against the portals.
+1. Collected central schemes and wrote each one as explicit rules with official links. On 28 November 2026 the rules were compared with official sources and corrected; sources and known limits are in `SOURCES.md`.
 2. Built and unit-tested the engine and profile reader locally (`dev_server.py` runs the same Lambda handler without AWS).
 3. Designed a phone-first UI for low-literacy users: big buttons, Hindi first, every result readable aloud.
 4. Wrote the SAM template for `ap-south-1` (Mumbai).

@@ -12,7 +12,7 @@ Team Claudus, Masters' Union · Techfest IIT Bombay, Campus to Cloud Hackathon (
 3. It asks only the questions that settle the most schemes, with one tap per answer.
 4. You get your schemes, each with the benefit in rupees, a document checklist and the official link to apply. Amazon Polly reads it aloud.
 
-38 central schemes, with every rule fact-checked against official sources. **The AI never decides eligibility.**
+38 central schemes, with rules compared with official sources on 28 November 2026 (one age band, PMKVY, could not be confirmed; see [limits](SOURCES.md)). **The AI never decides eligibility.**
 No name, phone number or Aadhaar is collected. Sessions expire in 24 hours and voice clips in 1 day.
 
 ## Run locally (no AWS needed)

@@ -21,18 +21,18 @@ It's built for **Hindi first** (English and Hinglish work too), for **weak conne
    Amazon Transcribe turns speech into text (Hindi or English is detected automatically). The profile reader, deterministic rules backed by Amazon Bedrock, pulls out age, work, land, income, village or city, and more.
 3. **Answer only what matters.** The engine finds the one unknown fact that settles the most schemes, and asks that next ("Do you have a bank account?", "Is there a girl in your family under 10?").
    It never asks something irrelevant: a man is never asked if he is pregnant, and a farmer is never asked about class 12 marks. Every question has big tap-to-answer buttons.
-4. **Get a personal list.** Each scheme shows **eligible** or **likely** (where the final list is the government's, such as SECC data), the **benefit in rupees**, a **document checklist** and the **official link to apply**.
+4. **Get a personal list.** Each scheme shows **eligible** or **likely** (where the final choice rests on a government list or a selection the app cannot see), the **benefit in rupees**, a **document checklist** and the **official link to apply**.
    Amazon Polly reads everything aloud in a natural Hindi voice.
 
 ## Why it's trustworthy
 - **The AI never decides eligibility.** Every scheme is a set of explicit rules (age ≥ 18, family income ≤ ₹2.5 lakh, category = SC…) checked against what the citizen said.
-  Bedrock is used only to understand free-form speech, and a clear statement always overrides the model. That makes it impossible for the assistant to invent a scheme someone doesn't qualify for.
+  Bedrock is used only to understand free-form speech, and a clear statement always overrides the model. The model cannot invent a scheme or change a rule.
 - **Nothing is hidden:** every scheme links to the official portal to apply, and the whole rule book is public in the code and through the API.
 - **Privacy by design:** no personal identifiers, sessions expire after 24 hours (DynamoDB TTL), and voice clips are deleted after a day (S3 lifecycle).
 
 ## Impact
-- **Time:** what takes a citizen days of asking around takes about two minutes of talking.
-- **Money:** a single farmer family can surface PM-KISAN (₹6,000 a year), crop insurance, a Kisan Credit Card, a pension scheme, life and accident insurance for ₹456 a year, and Ayushman Bharat health cover worth ₹5 lakh, all in one conversation.
+- **Time:** instead of asking around office by office, a citizen gets a starting list in one short conversation.
+- **Money:** depending on its answers, a farmer family can surface PM-KISAN (₹6,000 a year), crop insurance, a Kisan Credit Card, a farmer pension, life and accident insurance for ₹456 a year, and, if it is on the government list or has a member aged 70+, Ayushman Bharat health cover of up to ₹5 lakh.
 - **Reach:** voice-first, Hindi-first and low-bandwidth means it works for people that text-heavy portals leave out.
 - **Scale:** serverless on AWS, so it costs almost nothing when idle and scales automatically on a busy day, such as a scheme deadline.
 
