@@ -169,6 +169,7 @@ async function voice(payload){
 }
 
 async function send(payload){
+  unlockAudio();
   if (busy) return; busy = true;
   if (payload.text) bubble("you", payload.text);
   if (payload.answerLabel) bubble("you", payload.answerLabel);
@@ -226,11 +227,18 @@ function ask(q){
 }
 
 // Voice out: Amazon Polly through the API, with the browser voice as a fallback.
-let audio;
+// iPhones only play sound from an element that was first started by a tap, so one player is
+// started silently on the first tap and reused for every reply.
+const player = new Audio(); let unlocked = false;
+const SILENCE = "data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YRAAAACAgICAgICAgICAgICAgICA";
+function unlockAudio(){
+  if (unlocked) return; unlocked = true;
+  player.src = SILENCE; player.play().catch(() => { unlocked = false; });
+}
 async function speakText(text){
   try{
     const out = await api("/speak", {text, lang});
-    if (audio) audio.pause(); audio = new Audio("data:audio/mp3;base64," + out.audio); await audio.play();
+    player.pause(); player.src = "data:audio/mp3;base64," + out.audio; await player.play();
   }catch(e){
     if ("speechSynthesis" in window){ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang==="hi"?"hi-IN":"en-IN"; speechSynthesis.speak(u); }
   }
@@ -239,6 +247,7 @@ async function speakText(text){
 // Voice in: record a short clip and send it to Amazon Transcribe through the API.
 let rec, chunks = [];
 $("#mic").onclick = async () => {
+  unlockAudio();
   if (rec && rec.state === "recording"){ rec.stop(); return; }
   try{
     const stream = await navigator.mediaDevices.getUserMedia({audio:true});
@@ -256,7 +265,7 @@ $("#mic").onclick = async () => {
     setTimeout(() => rec && rec.state === "recording" && rec.stop(), 20000);
   }catch(e){ bubble("bot", T[lang].mic); }
 };
-$("#send").onclick = () => { const v = $("#text").value.trim(); if (v){ $("#text").value = ""; send({text:v}); } };
+$("#send").onclick = () => { const v = $("#text").value.trim(); if (v && !busy){ $("#text").value = ""; send({text:v}); } };   // keep typed text while busy
 $("#text").addEventListener("keydown", e => { if (e.key === "Enter") $("#send").click(); });
 setLang("hi");
 </script>
