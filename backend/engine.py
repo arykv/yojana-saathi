@@ -124,7 +124,8 @@ def evaluate(scheme, profile):
 
 
 # Final selection happens on a government list (SECC, BPL survey, state approval).
-LIST_BASED = {"pmjay", "pmay-g", "pmuy", "ignoaps", "ignwps", "igndps", "nfsa", "jsy", "pmmvy", "vb-g-ram-g", "pm-vidyalaxmi"}
+LIST_BASED = {"pmjay", "pmay-g", "pmuy", "ignoaps", "ignwps", "igndps", "nfsa", "jsy", "pmmvy", "vb-g-ram-g", "pm-vidyalaxmi",
+              "pm-internship", "nmmss"}
 
 
 def assess(profile):

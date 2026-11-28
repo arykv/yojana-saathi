@@ -1,12 +1,12 @@
 {
- "_about": "Central government schemes and scholarships, v1. Each rule is explicit so every answer can be explained and audited. 'verified' is set by a teammate after checking the official link. Conditions: field op value. ops: eq, ne, in, nin, lte, gte, true, false. A rule passes when all 'all' conditions pass. 'likely_if' marks schemes where final selection is by a government list (e.g. SECC) the app cannot see. Fact-checked against PIB/official portals on 24 Nov 2026 (see SOURCES.md).",
+ "_about": "Central government schemes and scholarships, v1. Each rule is explicit so every answer can be explained and audited. Conditions: field op value. ops: eq, ne, in, nin, lte, gte, true, false. A rule passes when all 'all' conditions pass. 'likely_if' marks schemes where final selection is by a government list (e.g. SECC) the app cannot see. 'verified' is the date the rule was compared with an official source (null: that could not be done); sources and open limits are in SOURCES.md.",
  "schemes": [
   {
    "id": "pm-kisan",
    "name": "PM-KISAN",
    "name_hi": "पीएम-किसान सम्मान निधि",
-   "benefit": "₹6,000 a year, paid in three instalments of ₹2,000 straight to your bank account.",
-   "benefit_hi": "हर साल ₹6,000, तीन किस्तों में सीधे बैंक खाते में।",
+   "benefit": "₹6,000 a year in three instalments of ₹2,000 to your bank account, for farmer families with cultivable land in their name (generally held by 1 February 2019, or inherited later). Not for families with an income-tax payer, serving or retired government staff (except MTS / Class IV / Group D), pensioners getting ₹10,000 or more a month, present or former ministers, MPs, MLAs, mayors, district panchayat chairpersons or constitutional post holders, practising registered doctors, engineers, lawyers, CAs or architects, or institutional landholders.",
+   "benefit_hi": "खेती की ज़मीन वाले किसान परिवारों (आम तौर पर 1 फ़रवरी 2019 तक ज़मीन नाम पर, या बाद में विरासत में मिली) को हर साल ₹6,000, ₹2,000 की तीन किस्तों में बैंक खाते में। ये परिवार पात्र नहीं: आयकर भरने वाला सदस्य, सेवारत या सेवानिवृत्त सरकारी कर्मचारी (MTS / चतुर्थ श्रेणी / ग्रुप D को छोड़कर), ₹10,000 या ज़्यादा मासिक पेंशन पाने वाले, वर्तमान या पूर्व मंत्री, सांसद, विधायक, महापौर, ज़िला पंचायत अध्यक्ष या संवैधानिक पद वाले, प्रैक्टिस करने वाले पंजीकृत डॉक्टर, इंजीनियर, वकील, CA या आर्किटेक्ट, और संस्थागत भूमिधारक।",
    "all": [
     [
      "occupation",
@@ -36,19 +36,23 @@
     "farmer",
     "income"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "pm-kmy",
    "name": "PM Kisan Maandhan (farmer pension)",
    "name_hi": "पीएम किसान मानधन योजना",
-   "benefit": "₹3,000 a month pension after age 60. You pay ₹55–200 a month now; the government matches it.",
-   "benefit_hi": "60 साल के बाद ₹3,000 महीना पेंशन। अभी ₹55–200 महीना जमा, उतना ही सरकार देती है।",
+   "benefit": "₹3,000 a month pension after age 60. You pay ₹55–200 a month (depending on joining age) and the government pays the same. For farmers with up to 2 hectares in the land records (as on 1 August 2019). Not for members of NPS, EPFO, ESIC, PM-SYM or PM-LVM, income-tax payers, government staff (except MTS / Class IV / Group D), elected leaders or registered practising professionals.",
+   "benefit_hi": "60 साल के बाद ₹3,000 महीना पेंशन। आप ₹55–200 महीना (जुड़ने की उम्र के अनुसार) जमा करते हैं और सरकार उतना ही देती है। भूमि रिकॉर्ड में (1 अगस्त 2019 तक) 2 हेक्टेयर तक ज़मीन वाले किसानों के लिए। NPS, EPFO, ESIC, PM-SYM या PM-LVM के सदस्य, आयकर भरने वाले, सरकारी कर्मचारी (MTS / चतुर्थ श्रेणी / ग्रुप D को छोड़कर), निर्वाचित जनप्रतिनिधि और पंजीकृत प्रैक्टिस करने वाले पेशेवर पात्र नहीं।",
    "all": [
     [
      "occupation",
      "eq",
      "farmer"
+    ],
+    [
+     "owns_farmland",
+     "true"
     ],
     [
      "age",
@@ -70,6 +74,10 @@
      "false"
     ],
     [
+     "govt_employee",
+     "false"
+    ],
+    [
      "has_epf_esic_nps",
      "false"
     ]
@@ -84,14 +92,14 @@
     "farmer",
     "pension"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "pmfby",
    "name": "PM Fasal Bima Yojana (crop insurance)",
    "name_hi": "प्रधानमंत्री फसल बीमा योजना",
-   "benefit": "Crop insurance at a low premium (2% kharif, 1.5% rabi, 5% commercial crops). Tenant farmers and sharecroppers can join too.",
-   "benefit_hi": "कम प्रीमियम पर फसल बीमा (खरीफ 2%, रबी 1.5%)। बटाईदार और किरायेदार किसान भी।",
+   "benefit": "Crop insurance for notified crops in notified areas at a low premium (at most 2% for kharif and 1.5% for rabi food and oilseed crops, 5% for commercial and horticultural crops). Tenant farmers and sharecroppers can join if they meet state rules. Check that your state and crop are covered and enrol before the season's last date.",
+   "benefit_hi": "अधिसूचित क्षेत्रों की अधिसूचित फसलों का कम प्रीमियम पर बीमा (खरीफ की खाद्य व तिलहन फसलों पर अधिकतम 2%, रबी पर 1.5%, व्यावसायिक व बागवानी फसलों पर 5%)। बटाईदार और किरायेदार किसान राज्य के नियम पूरे करने पर शामिल हो सकते हैं। जाँच लें कि आपका राज्य और फसल शामिल है, और मौसम की अंतिम तारीख से पहले नामांकन करें।",
    "all": [
     [
      "occupation",
@@ -110,14 +118,14 @@
     "farmer",
     "insurance"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "kcc",
    "name": "Kisan Credit Card",
    "name_hi": "किसान क्रेडिट कार्ड",
-   "benefit": "Short-term crop loans at concessional interest (about 4% a year if repaid on time), plus accident cover.",
-   "benefit_hi": "सस्ते ब्याज पर फसल ऋण (समय पर चुकाने पर लगभग 4% सालाना)।",
+   "benefit": "Short-term crop loans from a bank at about 4% a year on up to ₹3 lakh if repaid on time (interest support as notified for 2025-26). Owner farmers, tenant farmers and sharecroppers can apply; accident insurance is optional. The bank decides approval and the loan limit.",
+   "benefit_hi": "बैंक से अल्पकालिक फसल ऋण; समय पर चुकाने पर ₹3 लाख तक लगभग 4% सालाना ब्याज (2025-26 के लिए अधिसूचित ब्याज सहायता)। भू-स्वामी, किरायेदार और बटाईदार किसान आवेदन कर सकते हैं; दुर्घटना बीमा वैकल्पिक है। मंज़ूरी और ऋण सीमा बैंक तय करता है।",
    "all": [
     [
      "occupation",
@@ -136,14 +144,14 @@
     "farmer",
     "loan"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "pmjay",
    "name": "Ayushman Bharat PM-JAY",
    "name_hi": "आयुष्मान भारत प्रधानमंत्री जन आरोग्य योजना",
-   "benefit": "Free hospital treatment up to ₹5 lakh a year per family at empanelled hospitals. Everyone aged 70+ is covered regardless of income.",
-   "benefit_hi": "सूचीबद्ध अस्पतालों में परिवार को सालाना ₹5 लाख तक मुफ्त इलाज। 70+ उम्र वाले सभी लोग पात्र।",
+   "benefit": "Free hospital treatment up to ₹5 lakh a year per family at empanelled hospitals. Everyone aged 70+ is covered regardless of income (CGHS, ECHS or CAPF scheme members choose one of the two). Under 70, only families on the government beneficiary list (based on the 2011 socio-economic census and state data, plus ASHA and Anganwadi workers and helpers) are covered, so check your name.",
+   "benefit_hi": "सूचीबद्ध अस्पतालों में परिवार को सालाना ₹5 लाख तक मुफ्त इलाज। 70+ उम्र का हर व्यक्ति आय की परवाह किए बिना पात्र (CGHS, ECHS या CAPF योजना वाले दोनों में से एक चुनें)। 70 से कम उम्र में केवल सरकारी लाभार्थी सूची वाले परिवार (2011 की सामाजिक-आर्थिक जनगणना और राज्य के आँकड़ों पर आधारित, साथ ही आशा और आंगनवाड़ी कार्यकर्ता व सहायिका) शामिल हैं, इसलिए अपना नाम जाँचें।",
    "any": [
     [
      [
@@ -156,11 +164,6 @@
      [
       "has_ration_card",
       "true"
-     ],
-     [
-      "annual_income",
-      "lte",
-      300000
      ]
     ]
    ],
@@ -179,7 +182,7 @@
    "tags": [
     "health"
    ],
-   "verified": null,
+   "verified": "2026-11-28",
    "likely_unless": [
     [
      "age",
@@ -192,8 +195,8 @@
    "id": "pmay-g",
    "name": "PM Awas Yojana – Gramin",
    "name_hi": "प्रधानमंत्री आवास योजना – ग्रामीण",
-   "benefit": "₹1.2 lakh (₹1.3 lakh in hilly areas) to build a pucca house, plus rural job-guarantee wages and toilet support.",
-   "benefit_hi": "पक्का घर बनाने के लिए ₹1.2 लाख (पहाड़ी क्षेत्र में ₹1.3 लाख)।",
+   "benefit": "₹1.2 lakh (₹1.3 lakh in North-Eastern states, Himachal, Uttarakhand, J&K and Ladakh) to build a pucca house, plus ₹12,000 for a toilet and 90–95 days of rural job-guarantee wages. Families are picked from a government list. Not for families with a government employee or tax payer, a member earning over ₹15,000 a month, a Kisan Credit Card limit of ₹50,000 or more, a registered non-farm business, or certain vehicles, farm machines or land above set limits.",
+   "benefit_hi": "पक्का घर बनाने के लिए ₹1.2 लाख (पूर्वोत्तर राज्यों, हिमाचल, उत्तराखंड, जम्मू-कश्मीर और लद्दाख में ₹1.3 लाख), साथ में शौचालय के लिए ₹12,000 और ग्रामीण रोज़गार गारंटी की 90–95 दिन की मज़दूरी। परिवार सरकारी सूची से चुने जाते हैं। ये परिवार पात्र नहीं: सरकारी कर्मचारी या कर भरने वाला सदस्य, ₹15,000 महीने से ज़्यादा कमाने वाला सदस्य, ₹50,000 या ज़्यादा सीमा वाला किसान क्रेडिट कार्ड, पंजीकृत गैर-कृषि व्यवसाय, या कुछ वाहन, कृषि मशीन या तय सीमा से ज़्यादा ज़मीन।",
    "all": [
     [
      "area",
@@ -202,6 +205,14 @@
     ],
     [
      "has_pucca_house",
+     "false"
+    ],
+    [
+     "govt_employee",
+     "false"
+    ],
+    [
+     "income_tax_payer",
      "false"
     ]
    ],
@@ -222,14 +233,14 @@
    "tags": [
     "housing"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "pmay-u",
    "name": "PM Awas Yojana – Urban 2.0",
    "name_hi": "प्रधानमंत्री आवास योजना – शहरी 2.0",
-   "benefit": "EWS families (income up to ₹3 lakh) get ₹2.5 lakh to build or buy a home; EWS/LIG/MIG families (up to ₹9 lakh) can get a 4% interest subsidy on a home loan.",
-   "benefit_hi": "EWS (₹3 लाख तक आय) को घर के लिए ₹2.5 लाख; ₹9 लाख तक आय वाले परिवारों को होम लोन पर 4% ब्याज सब्सिडी।",
+   "benefit": "EWS families (income up to ₹3 lakh) get about ₹2.5 lakh of government help (centre plus state) to build or buy a home. Or EWS/LIG/MIG families (up to ₹9 lakh) can get a 4% interest subsidy on the first ₹8 lakh of a home loan, at most ₹1.8 lakh (loan up to ₹25 lakh, house up to ₹35 lakh, carpet area up to 120 sq m). Your family must own no pucca house anywhere in India and have had no government housing benefit in the last 20 years.",
+   "benefit_hi": "EWS परिवारों (₹3 लाख तक आय) को घर बनाने या खरीदने के लिए लगभग ₹2.5 लाख सरकारी मदद (केंद्र और राज्य मिलाकर)। या EWS/LIG/MIG परिवारों (₹9 लाख तक आय) को होम लोन के पहले ₹8 लाख पर 4% ब्याज सब्सिडी, अधिकतम ₹1.8 लाख (ऋण ₹25 लाख तक, घर की कीमत ₹35 लाख तक, कार्पेट क्षेत्र 120 वर्ग मीटर तक)। परिवार के पास भारत में कहीं पक्का घर न हो और पिछले 20 साल में कोई सरकारी आवास लाभ न मिला हो।",
    "all": [
     [
      "area",
@@ -256,14 +267,14 @@
    "tags": [
     "housing"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "pmuy",
    "name": "PM Ujjwala Yojana (free LPG connection)",
    "name_hi": "प्रधानमंत्री उज्ज्वला योजना",
-   "benefit": "Free LPG connection with first refill and stove, plus a subsidy on refills.",
-   "benefit_hi": "मुफ्त एलपीजी कनेक्शन, पहला सिलेंडर और चूल्हा, और रिफिल पर सब्सिडी।",
+   "benefit": "Deposit-free LPG connection with a free first refill and stove for an adult woman of a poor household that has no LPG connection (you sign a deprivation declaration). Then a ₹300 subsidy per 14.2 kg cylinder on up to 4 refills a year.",
+   "benefit_hi": "गरीब परिवार की वयस्क महिला को, जिसके घर में कोई एलपीजी कनेक्शन नहीं है, बिना जमा राशि कनेक्शन, पहला सिलेंडर और चूल्हा मुफ्त (वंचना घोषणा पत्र देना होता है)। इसके बाद साल में 4 रिफिल तक हर 14.2 किलो सिलेंडर पर ₹300 सब्सिडी।",
    "all": [
     [
      "gender",
@@ -282,22 +293,23 @@
    ],
    "likely_if": [
     [
-     "has_ration_card",
-     "true"
+     "has_lpg",
+     "false"
     ]
    ],
    "docs": [
-    "Aadhaar",
-    "Ration card",
+    "Aadhaar of applicant and adult family members",
+    "Ration card or other family composition document",
+    "Proof of address",
     "Bank account",
-    "Self declaration of poor household"
+    "Signed deprivation declaration"
    ],
    "apply": "https://pmuy.gov.in",
    "tags": [
     "women",
     "household"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "ssy",
@@ -321,44 +333,112 @@
     "girl child",
     "savings"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "pmmvy",
    "name": "PM Matru Vandana Yojana",
    "name_hi": "प्रधानमंत्री मातृ वंदना योजना",
-   "benefit": "₹5,000 for your first child (and ₹6,000 if your second child is a girl) for pregnant and new mothers.",
-   "benefit_hi": "पहले बच्चे पर ₹5,000 (दूसरी संतान बेटी हो तो ₹6,000)।",
-   "all": [
-    [
-     "gender",
-     "eq",
-     "female"
-    ],
-    [
-     "is_pregnant",
-     "true"
-    ],
-    [
-     "govt_employee",
-     "false"
-    ]
-   ],
+   "benefit": "₹5,000 in two instalments for the first child, and ₹6,000 for a second child if it is a girl (register during that pregnancy). For women with family income under ₹8 lakh, or who are SC/ST, hold a BPL or food-security ration card, e-Shram card or job card, are PM-JAY beneficiaries, have 40%+ disability, or are ASHA / Anganwadi workers, among others. Not for women in regular government or PSU jobs or getting a similar maternity benefit under another law. Apply within 270 days of birth.",
+   "benefit_hi": "पहले बच्चे पर दो किस्तों में ₹5,000, और दूसरी संतान बेटी होने पर ₹6,000 (उस गर्भावस्था के दौरान पंजीकरण करें)। पात्र: ₹8 लाख से कम पारिवारिक आय वाली महिलाएँ, या SC/ST, BPL या खाद्य सुरक्षा राशन कार्ड, ई-श्रम कार्ड या जॉब कार्ड वाली, PM-JAY लाभार्थी, 40%+ दिव्यांगता वाली, आशा / आंगनवाड़ी कार्यकर्ता आदि। नियमित सरकारी या PSU नौकरी वाली, या किसी अन्य कानून के तहत ऐसा ही मातृत्व लाभ पाने वाली महिलाएँ पात्र नहीं। प्रसव के 270 दिन के भीतर आवेदन करें।",
    "docs": [
     "Aadhaar",
     "MCP (mother-child protection) card",
-    "Bank account"
+    "Bank account",
+    "One eligibility proof (income certificate, caste certificate, ration card, e-Shram card, job card, etc.)"
    ],
    "apply": "https://pmmvy.wcd.gov.in",
    "tags": [
     "women",
     "maternity"
    ],
-   "verified": null,
+   "verified": "2026-11-28",
    "likely_if": [
     [
      "is_pregnant",
      "true"
+    ]
+   ],
+   "any": [
+    [
+     [
+      "gender",
+      "eq",
+      "female"
+     ],
+     [
+      "is_pregnant",
+      "true"
+     ],
+     [
+      "annual_income",
+      "lte",
+      799999
+     ]
+    ],
+    [
+     [
+      "gender",
+      "eq",
+      "female"
+     ],
+     [
+      "is_pregnant",
+      "true"
+     ],
+     [
+      "social_category",
+      "in",
+      [
+       "SC",
+       "ST"
+      ]
+     ]
+    ],
+    [
+     [
+      "gender",
+      "eq",
+      "female"
+     ],
+     [
+      "is_pregnant",
+      "true"
+     ],
+     [
+      "is_bpl",
+      "true"
+     ]
+    ],
+    [
+     [
+      "gender",
+      "eq",
+      "female"
+     ],
+     [
+      "is_pregnant",
+      "true"
+     ],
+     [
+      "has_ration_card",
+      "true"
+     ]
+    ],
+    [
+     [
+      "gender",
+      "eq",
+      "female"
+     ],
+     [
+      "is_pregnant",
+      "true"
+     ],
+     [
+      "has_disability",
+      "true"
+     ]
     ]
    ]
   },
@@ -366,8 +446,8 @@
    "id": "jsy",
    "name": "Janani Suraksha Yojana",
    "name_hi": "जननी सुरक्षा योजना",
-   "benefit": "Cash help for delivering in a government or accredited hospital (up to ₹1,400 in rural areas of low-performing states; BPL/SC/ST mothers in other states).",
-   "benefit_hi": "सरकारी अस्पताल में डिलीवरी पर नकद सहायता (ग्रामीण में ₹1,400 तक)।",
+   "benefit": "Cash for delivering in a hospital. In low-performing states (UP, Uttarakhand, Bihar, Jharkhand, MP, Chhattisgarh, Assam, Rajasthan, Odisha, J&K) every woman delivering in a government facility gets ₹1,400 (rural) or ₹1,000 (urban). In other states only BPL, SC or ST women get ₹700 (rural) or ₹600 (urban). In accredited private hospitals only BPL, SC or ST women qualify.",
+   "benefit_hi": "अस्पताल में डिलीवरी पर नकद सहायता। कम प्रदर्शन वाले राज्यों (उत्तर प्रदेश, उत्तराखंड, बिहार, झारखंड, मध्य प्रदेश, छत्तीसगढ़, असम, राजस्थान, ओडिशा, जम्मू-कश्मीर) में सरकारी अस्पताल में डिलीवरी कराने वाली हर महिला को ₹1,400 (ग्रामीण) या ₹1,000 (शहरी)। अन्य राज्यों में केवल BPL, SC या ST महिलाओं को ₹700 (ग्रामीण) या ₹600 (शहरी)। मान्यता प्राप्त निजी अस्पताल में केवल BPL, SC या ST महिलाएँ पात्र।",
    "all": [
     [
      "gender",
@@ -385,12 +465,12 @@
     "BPL/SC/ST certificate where required",
     "Bank account"
    ],
-   "apply": "https://nhm.gov.in",
+   "apply": "https://nhm.gov.in/index1.php?lang=1&level=3&lid=309&sublinkid=841",
    "tags": [
     "women",
     "maternity"
    ],
-   "verified": null,
+   "verified": "2026-11-28",
    "likely_if": [
     [
      "is_pregnant",
@@ -402,8 +482,8 @@
    "id": "apy",
    "name": "Atal Pension Yojana",
    "name_hi": "अटल पेंशन योजना",
-   "benefit": "Guaranteed pension of ₹1,000–5,000 a month after 60, for small monthly contributions.",
-   "benefit_hi": "60 के बाद ₹1,000–5,000 महीना पक्की पेंशन, छोटे मासिक योगदान पर।",
+   "benefit": "Guaranteed pension of ₹1,000–5,000 a month after 60, for small regular contributions. Not open to anyone who is or has been an income-tax payer.",
+   "benefit_hi": "60 के बाद ₹1,000–5,000 महीना पक्की पेंशन, छोटे नियमित योगदान पर। जो आयकर भरता है या पहले भर चुका है, वह नहीं जुड़ सकता।",
    "all": [
     [
      "age",
@@ -425,11 +505,11 @@
     "Savings bank account",
     "Mobile number"
    ],
-   "apply": "https://npscra.proteantech.in/scheme-details.php",
+   "apply": "https://pfrda.org.in/web/pfrda/schemes/atal-pension-yojana-apy",
    "tags": [
     "pension"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "pmjjby",
@@ -461,7 +541,7 @@
    "tags": [
     "insurance"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "pmsby",
@@ -493,14 +573,14 @@
    "tags": [
     "insurance"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "pmjdy",
    "name": "PM Jan Dhan Yojana (zero-balance bank account)",
    "name_hi": "प्रधानमंत्री जन धन योजना",
-   "benefit": "Free zero-balance bank account with a RuPay card, accident cover and an overdraft facility. You need this to receive most other benefits.",
-   "benefit_hi": "मुफ्त ज़ीरो-बैलेंस बैंक खाता, RuPay कार्ड और दुर्घटना बीमा। बाकी योजनाओं का पैसा इसी में आता है।",
+   "benefit": "Zero-balance bank account for people who do not have one, with a RuPay card, ₹2 lakh accident insurance on the card (conditions apply) and an overdraft of up to ₹10,000 for eligible holders. Most other benefits are paid into a bank account.",
+   "benefit_hi": "जिनका बैंक खाता नहीं है उनके लिए ज़ीरो-बैलेंस खाता, RuPay कार्ड, कार्ड पर ₹2 लाख का दुर्घटना बीमा (शर्तें लागू) और पात्र खाताधारकों को ₹10,000 तक ओवरड्राफ्ट। ज़्यादातर दूसरी योजनाओं का पैसा बैंक खाते में ही आता है।",
    "all": [
     [
      "has_bank_account",
@@ -515,14 +595,14 @@
    "tags": [
     "banking"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "pm-sym",
    "name": "PM Shram Yogi Maandhan (worker pension)",
    "name_hi": "प्रधानमंत्री श्रम योगी मानधन",
-   "benefit": "₹3,000 a month pension after 60 for unorganised workers; the government matches your small monthly contribution.",
-   "benefit_hi": "असंगठित कामगारों के लिए 60 के बाद ₹3,000 महीना पेंशन।",
+   "benefit": "₹3,000 a month pension after 60 for unorganised workers earning up to ₹15,000 a month; the government matches your monthly contribution. Not for EPFO, ESIC or NPS members or income-tax payers.",
+   "benefit_hi": "₹15,000 महीना तक कमाने वाले असंगठित कामगारों को 60 के बाद ₹3,000 महीना पेंशन; आपके मासिक योगदान के बराबर राशि सरकार देती है। EPFO, ESIC या NPS सदस्य और आयकर भरने वाले पात्र नहीं।",
    "all": [
     [
      "occupation",
@@ -569,14 +649,14 @@
     "worker",
     "pension"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "e-shram",
    "name": "e-Shram card",
    "name_hi": "ई-श्रम कार्ड",
-   "benefit": "Official registration as an unorganised worker: a UAN card, ₹2 lakh accident cover, and a route into worker welfare schemes.",
-   "benefit_hi": "असंगठित कामगार पंजीकरण: UAN कार्ड, ₹2 लाख दुर्घटना बीमा, और कल्याण योजनाओं तक पहुँच।",
+   "benefit": "Free registration as an unorganised worker: a UAN card and a route into welfare schemes. The ₹2 lakh accident cover is not automatic: you join PM Suraksha Bima Yojana for ₹20 a year (age 18–70).",
+   "benefit_hi": "असंगठित कामगार के रूप में मुफ्त पंजीकरण: UAN कार्ड और कल्याण योजनाओं तक पहुँच। ₹2 लाख का दुर्घटना बीमा अपने आप नहीं मिलता: इसके लिए ₹20 सालाना में प्रधानमंत्री सुरक्षा बीमा योजना (उम्र 18–70) से जुड़ें।",
    "all": [
     [
      "occupation",
@@ -619,14 +699,14 @@
    "tags": [
     "worker"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "pm-svanidhi",
    "name": "PM SVANidhi (street vendor loan)",
    "name_hi": "पीएम स्वनिधि",
-   "benefit": "Collateral-free loans of ₹15,000, then ₹25,000, then ₹50,000 as you repay; a 7% interest subsidy, cashback on digital payments, and a UPI-linked RuPay credit card after on-time repayment.",
-   "benefit_hi": "बिना गारंटी ऋण: ₹15,000, फिर ₹25,000, फिर ₹50,000; 7% ब्याज सब्सिडी, डिजिटल भुगतान पर कैशबैक, और समय पर चुकाने पर UPI RuPay क्रेडिट कार्ड।",
+   "benefit": "Collateral-free loans of ₹15,000, then ₹25,000, then ₹50,000 as you repay; a 7% interest subsidy, cashback on digital payments, and a UPI-linked RuPay credit card after on-time repayment. You need a vending certificate or letter of recommendation; apply through the PM SVANidhi app or your urban local body.",
+   "benefit_hi": "बिना गारंटी ऋण: चुकाते जाने पर ₹15,000, फिर ₹25,000, फिर ₹50,000; 7% ब्याज सब्सिडी, डिजिटल भुगतान पर कैशबैक, और समय पर चुकाने पर UPI RuPay क्रेडिट कार्ड। वेंडिंग प्रमाणपत्र या सिफ़ारिश पत्र ज़रूरी; PM SVANidhi ऐप या अपने शहरी स्थानीय निकाय से आवेदन करें।",
    "all": [
     [
      "occupation",
@@ -639,19 +719,19 @@
     "Vending certificate or letter of recommendation from the urban local body",
     "Bank account"
    ],
-   "apply": "https://pmsvanidhi.mohua.gov.in",
+   "apply": "https://www.myscheme.gov.in/schemes/pm-svanidhi",
    "tags": [
     "vendor",
     "loan"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "pm-vishwakarma",
    "name": "PM Vishwakarma",
    "name_hi": "पीएम विश्वकर्मा",
-   "benefit": "For traditional artisans (carpenter, tailor, potter, blacksmith, cobbler and more): skill training with a stipend, a ₹15,000 toolkit incentive, and loans up to ₹3 lakh at 5%.",
-   "benefit_hi": "पारंपरिक कारीगरों के लिए: प्रशिक्षण, ₹15,000 टूलकिट, और 5% पर ₹3 लाख तक ऋण।",
+   "benefit": "For self-employed artisans in 18 traditional trades (carpenter, tailor, potter, blacksmith, cobbler and more): training with a ₹500 a day stipend, a toolkit incentive up to ₹15,000, and loans up to ₹3 lakh (₹1 lakh, then ₹2 lakh) at 5%. One member per family; not for government employees' families or anyone who took a similar government business loan in the last 5 years (fully repaid Mudra or SVANidhi is allowed). The 30 lakh registration target has been reached, so ask at a Common Service Centre whether new registrations are open.",
+   "benefit_hi": "18 पारंपरिक व्यवसायों (बढ़ई, दर्ज़ी, कुम्हार, लोहार, मोची आदि) के स्वरोज़गार कारीगरों के लिए: ₹500 प्रतिदिन वज़ीफ़े के साथ प्रशिक्षण, ₹15,000 तक टूलकिट प्रोत्साहन, और 5% पर ₹3 लाख तक ऋण (पहले ₹1 लाख, फिर ₹2 लाख)। परिवार से एक ही सदस्य; सरकारी कर्मचारियों के परिवार और पिछले 5 साल में ऐसा ही सरकारी व्यवसाय ऋण लेने वाले पात्र नहीं (पूरा चुकाया गया मुद्रा या स्वनिधि ऋण चलेगा)। 30 लाख पंजीकरण का लक्ष्य पूरा हो चुका है, इसलिए कॉमन सर्विस सेंटर पर पूछें कि नए पंजीकरण खुले हैं या नहीं।",
    "all": [
     [
      "occupation",
@@ -680,31 +760,14 @@
     "loan",
     "skill"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "mudra",
    "name": "PM Mudra Yojana (small business loan)",
    "name_hi": "प्रधानमंत्री मुद्रा योजना",
-   "benefit": "Collateral-free business loans: Shishu up to ₹50,000, Kishor ₹50,000–5 lakh, Tarun ₹5–10 lakh (Tarun Plus up to ₹20 lakh after repaying a Tarun loan).",
-   "benefit_hi": "बिना गारंटी व्यापार ऋण: शिशु ₹50,000 तक, किशोर ₹5 लाख तक, तरुण ₹10 लाख तक (चुकाने के बाद तरुण प्लस ₹20 लाख तक)।",
-   "all": [
-    [
-     "occupation",
-     "in",
-     [
-      "self_employed",
-      "street_vendor",
-      "artisan",
-      "unemployed"
-     ]
-    ],
-    [
-     "age",
-     "gte",
-     18
-    ]
-   ],
+   "benefit": "Collateral-free loans for non-farm small businesses (dairy, poultry and bee-keeping count): Shishu up to ₹50,000, Kishor ₹50,000–5 lakh, Tarun ₹5–10 lakh (Tarun Plus up to ₹20 lakh after repaying a Tarun loan). The lender decides.",
+   "benefit_hi": "गैर-कृषि छोटे व्यवसाय (डेयरी, मुर्गी पालन, मधुमक्खी पालन सहित) के लिए बिना गारंटी ऋण: शिशु ₹50,000 तक, किशोर ₹50,000–5 लाख, तरुण ₹5–10 लाख (तरुण ऋण चुकाने के बाद तरुण प्लस ₹20 लाख तक)। ऋण बैंक की मंज़ूरी पर।",
    "docs": [
     "Aadhaar",
     "PAN",
@@ -716,7 +779,36 @@
     "business",
     "loan"
    ],
-   "verified": null
+   "verified": "2026-11-28",
+   "any": [
+    [
+     [
+      "age",
+      "gte",
+      18
+     ],
+     [
+      "occupation",
+      "in",
+      [
+       "self_employed",
+       "street_vendor",
+       "artisan"
+      ]
+     ]
+    ],
+    [
+     [
+      "age",
+      "gte",
+      18
+     ],
+     [
+      "wants_business_loan",
+      "true"
+     ]
+    ]
+   ]
   },
   {
    "id": "standup-india",
@@ -773,14 +865,14 @@
     "loan",
     "women"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "pmkvy",
    "name": "PM Kaushal Vikas Yojana (free skill training)",
    "name_hi": "प्रधानमंत्री कौशल विकास योजना",
-   "benefit": "Free short-term skill training with a government certificate and placement help.",
-   "benefit_hi": "मुफ्त कौशल प्रशिक्षण, सरकारी प्रमाणपत्र और नौकरी में मदद।",
+   "benefit": "Free short-term skill training with a government certificate. A job is not guaranteed.",
+   "benefit_hi": "मुफ्त अल्पकालिक कौशल प्रशिक्षण और सरकारी प्रमाणपत्र। नौकरी की गारंटी नहीं है।",
    "all": [
     [
      "age",
@@ -820,8 +912,8 @@
    "id": "pm-internship",
    "name": "PM Internship Scheme",
    "name_hi": "पीएम इंटर्नशिप योजना",
-   "benefit": "12-month internship at a top company with a monthly stipend and a one-time grant. Open to ages 18–25 who are not in a full-time job; final-year students can apply with a college NOC.",
-   "benefit_hi": "बड़ी कंपनी में 12 महीने की इंटर्नशिप, मासिक स्टाइपेंड और एकमुश्त अनुदान। 18–25 वर्ष; अंतिम वर्ष के छात्र कॉलेज NOC के साथ।",
+   "benefit": "6 or 9 month internship at a top company: ₹9,000 a month plus a one-time ₹6,000 grant. Ages 18–25, Class 10 pass or higher, not in a full-time job or full-time study (final-year degree/PG and online/distance students can apply). Not eligible: if you, a parent or spouse earned over ₹12 lakh last year or has a permanent government job; IIT, IIM, NLU, IISER, NID, IIIT or IISc graduates; CA, CMA, CS, MBBS, BDS, MD, MS, MBA, MPhil or PhD holders; anyone in a government skill, apprenticeship or internship programme, or who has done NATS/NAPS training.",
+   "benefit_hi": "बड़ी कंपनी में 6 या 9 महीने की इंटर्नशिप: ₹9,000 महीना और एक बार ₹6,000 अनुदान। उम्र 18–25, कम से कम 10वीं पास, पूर्णकालिक नौकरी या पूर्णकालिक पढ़ाई में न हों (डिग्री/PG के अंतिम वर्ष और ऑनलाइन/दूरस्थ छात्र आवेदन कर सकते हैं)। पात्र नहीं: यदि आप, माता-पिता या पति/पत्नी में किसी की पिछले साल की आय ₹12 लाख से अधिक है या कोई स्थायी सरकारी नौकरी में है; IIT, IIM, NLU, IISER, NID, IIIT या IISc से पढ़े; CA, CMA, CS, MBBS, BDS, MD, MS, MBA, MPhil या PhD धारक; किसी सरकारी कौशल, अप्रेंटिसशिप या इंटर्नशिप कार्यक्रम में शामिल या NATS/NAPS प्रशिक्षण कर चुके लोग।",
    "all": [
     [
      "age",
@@ -838,13 +930,14 @@
      "in",
      [
       "unemployed",
-      "student"
+      "student",
+      "homemaker"
      ]
     ],
     [
      "annual_income",
      "lte",
-     800000
+     1200000
     ],
     [
      "govt_employee",
@@ -854,21 +947,29 @@
    "docs": [
     "Aadhaar",
     "Education certificates (10th/12th/ITI/diploma/degree)",
-    "Bank account"
+    "Aadhaar-seeded bank account",
+    "College NOC (final-year students)"
    ],
    "apply": "https://pminternship.mca.gov.in",
    "tags": [
     "youth",
     "jobs"
    ],
-   "verified": null
+   "verified": "2026-11-28",
+   "likely_if": [
+    [
+     "occupation",
+     "eq",
+     "student"
+    ]
+   ]
   },
   {
    "id": "nsp-postmatric-sc",
    "name": "Post-Matric Scholarship for SC students",
    "name_hi": "अनुसूचित जाति पोस्ट-मैट्रिक छात्रवृत्ति",
-   "benefit": "Pays tuition and compulsory fees plus a monthly allowance for class 11 onwards, including college.",
-   "benefit_hi": "कक्षा 11 से आगे (कॉलेज सहित) फीस और मासिक भत्ता।",
+   "benefit": "Pays tuition and compulsory fees plus a yearly study allowance (₹2,500–13,500) for class 11 onwards, including college. Apply on your state scholarship portal or the National Scholarship Portal.",
+   "benefit_hi": "कक्षा 11 से आगे (कॉलेज सहित) ट्यूशन व अनिवार्य फीस और सालाना पढ़ाई भत्ता (₹2,500–13,500)। आवेदन अपने राज्य के छात्रवृत्ति पोर्टल या राष्ट्रीय छात्रवृत्ति पोर्टल पर करें।",
    "all": [
     [
      "occupation",
@@ -908,7 +1009,7 @@
     "student",
     "scholarship"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "nsp-postmatric-st",
@@ -955,14 +1056,14 @@
     "student",
     "scholarship"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "pm-yasasvi-post",
    "name": "PM YASASVI Post-Matric Scholarship (OBC/EBC/DNT)",
    "name_hi": "पीएम यशस्वी पोस्ट-मैट्रिक छात्रवृत्ति",
-   "benefit": "Fees and an allowance for OBC, EBC and DNT students from class 11 onwards.",
-   "benefit_hi": "OBC/EBC/DNT छात्रों के लिए कक्षा 11 से आगे फीस और भत्ता।",
+   "benefit": "₹5,000–20,000 a year (study allowance plus part of tuition fee, by course group) for OBC, EBC and DNT students from class 11 onwards. EBC/DNT students notified by their state can apply even if not listed as OBC. At most two sons per family (no limit for daughters).",
+   "benefit_hi": "OBC, EBC और DNT छात्रों को कक्षा 11 से आगे ₹5,000–20,000 सालाना (कोर्स समूह के अनुसार पढ़ाई भत्ता और ट्यूशन फीस का हिस्सा)। राज्य द्वारा अधिसूचित EBC/DNT छात्र OBC सूची में न होने पर भी आवेदन कर सकते हैं। एक परिवार के अधिकतम दो बेटे (बेटियों पर सीमा नहीं)।",
    "all": [
     [
      "occupation",
@@ -1001,7 +1102,7 @@
     "student",
     "scholarship"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "nsp-prematric-sc",
@@ -1042,14 +1143,14 @@
     "student",
     "scholarship"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "csss",
    "name": "Central Sector Scholarship for College Students",
    "name_hi": "केंद्रीय क्षेत्र छात्रवृत्ति योजना",
-   "benefit": "₹12,000 a year in college (₹20,000 for postgraduate) if you were above the 80th percentile of your class 12 board.",
-   "benefit_hi": "12वीं में अच्छे अंक वालों को कॉलेज में ₹12,000 सालाना (PG में ₹20,000)।",
+   "benefit": "₹12,000 a year in the first 3 years of college, then ₹20,000 a year in postgraduation or the 4th/5th year of a professional course. New applications only in the 1st year of a regular degree right after class 12, if you were above the 80th percentile of your board: no gap year, no diploma or distance course, no other scholarship or fee reimbursement. Limited seats, by merit list.",
+   "benefit_hi": "कॉलेज के पहले 3 साल ₹12,000 सालाना, फिर PG या प्रोफेशनल कोर्स के चौथे/पांचवें साल में ₹20,000 सालाना। नया आवेदन केवल 12वीं के ठीक बाद नियमित डिग्री के पहले साल में, यदि आप अपने बोर्ड में 80वें पर्सेंटाइल से ऊपर थे: बीच में साल का अंतर, डिप्लोमा या दूरस्थ कोर्स, या कोई दूसरी छात्रवृत्ति/फीस वापसी न हो। सीटें सीमित, मेरिट सूची से।",
    "all": [
     [
      "occupation",
@@ -1058,11 +1159,8 @@
     ],
     [
      "study_level",
-     "in",
-     [
-      "ug",
-      "pg"
-     ]
+     "eq",
+     "ug"
     ],
     [
      "class12_top20",
@@ -1086,14 +1184,14 @@
     "scholarship",
     "merit"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "aicte-pragati",
    "name": "AICTE Pragati Scholarship (girls in technical education)",
    "name_hi": "एआईसीटीई प्रगति छात्रवृत्ति (छात्राओं के लिए)",
-   "benefit": "₹50,000 a year for girls in an AICTE-approved diploma or degree course.",
-   "benefit_hi": "AICTE मान्य डिप्लोमा/डिग्री में पढ़ रही छात्राओं को ₹50,000 सालाना।",
+   "benefit": "₹50,000 a year for girls admitted to the 1st year (or 2nd year by lateral entry) of an AICTE-approved technical diploma or degree. By merit with limited seats (all eligible girls in North-East states and some Union Territories); at most two girls per family; no other scholarship or stipend.",
+   "benefit_hi": "AICTE मान्य तकनीकी डिप्लोमा/डिग्री के पहले साल (या लेटरल एंट्री से दूसरे साल) में दाखिल छात्राओं को ₹50,000 सालाना। सीटें सीमित, मेरिट से (पूर्वोत्तर राज्यों और कुछ केंद्र शासित प्रदेशों में सभी पात्र छात्राएं); एक परिवार से अधिकतम दो बेटियां; कोई दूसरी छात्रवृत्ति या स्टाइपेंड न हो।",
    "all": [
     [
      "occupation",
@@ -1136,14 +1234,14 @@
     "scholarship",
     "women"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "aicte-saksham",
    "name": "AICTE Saksham Scholarship (students with disability)",
    "name_hi": "एआईसीटीई सक्षम छात्रवृत्ति",
-   "benefit": "₹50,000 a year for students with 40%+ disability in an AICTE-approved course.",
-   "benefit_hi": "40%+ दिव्यांग छात्रों को AICTE मान्य कोर्स में ₹50,000 सालाना।",
+   "benefit": "₹50,000 a year for students with 40% or more disability admitted to the 1st year (or 2nd year by lateral entry) of an AICTE-approved technical diploma or degree; no other scholarship or stipend.",
+   "benefit_hi": "40% या अधिक दिव्यांगता वाले छात्रों को AICTE मान्य तकनीकी डिप्लोमा/डिग्री के पहले साल (या लेटरल एंट्री से दूसरे साल) में दाखिले पर ₹50,000 सालाना; कोई दूसरी छात्रवृत्ति या स्टाइपेंड न हो।",
    "all": [
     [
      "occupation",
@@ -1184,14 +1282,14 @@
     "scholarship",
     "disability"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "nmmss",
    "name": "National Means-cum-Merit Scholarship",
    "name_hi": "राष्ट्रीय साधन-सह-योग्यता छात्रवृत्ति",
-   "benefit": "₹12,000 a year from class 9 to 12 for students who clear the NMMS exam in class 8.",
-   "benefit_hi": "कक्षा 8 में NMMS परीक्षा पास करने पर कक्षा 9 से 12 तक ₹12,000 सालाना।",
+   "benefit": "For class 8 students of government, government-aided or local-body schools (not private, Kendriya or Navodaya Vidyalayas, or government residential schools) with 55% in class 7 (50% SC/ST): pass the state NMMS exam, then get ₹12,000 a year in classes 9–12. You need 60% in class 10 (55% SC/ST) to continue. Selected students apply and renew on the National Scholarship Portal.",
+   "benefit_hi": "सरकारी, सहायता प्राप्त या स्थानीय निकाय स्कूल (निजी, केंद्रीय/नवोदय विद्यालय या सरकारी आवासीय स्कूल नहीं) के कक्षा 8 के छात्र, जिनके कक्षा 7 में 55% (SC/ST 50%) अंक हों: राज्य की NMMS परीक्षा पास करने पर कक्षा 9 से 12 तक ₹12,000 सालाना। आगे जारी रखने के लिए कक्षा 10 में 60% (SC/ST 55%) चाहिए। चुने गए छात्र राष्ट्रीय छात्रवृत्ति पोर्टल पर आवेदन और नवीनीकरण करें।",
    "all": [
     [
      "occupation",
@@ -1203,8 +1301,7 @@
      "in",
      [
       "8",
-      "9-10",
-      "11-12"
+      "9-10"
      ]
     ],
     [
@@ -1225,14 +1322,21 @@
     "scholarship",
     "merit"
    ],
-   "verified": null
+   "verified": "2026-11-28",
+   "likely_if": [
+    [
+     "occupation",
+     "eq",
+     "student"
+    ]
+   ]
   },
   {
    "id": "ignoaps",
-   "name": "Old Age Pension (IGNOAPS)",
-   "name_hi": "इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन",
-   "benefit": "Monthly pension for people aged 60+ from poor households (central share ₹200–500; most states add more).",
-   "benefit_hi": "गरीब परिवार के 60+ उम्र के लोगों को मासिक पेंशन (राज्य अतिरिक्त राशि जोड़ते हैं)।",
+   "name": "Old Age Pension (PM Vridhavastha Pension, earlier IGNOAPS)",
+   "name_hi": "प्रधानमंत्री वृद्धावस्था पेंशन (पहले इंदिरा गांधी वृद्धावस्था पेंशन)",
+   "benefit": "Monthly pension for people aged 60+ from BPL households: central share ₹200 (₹500 from age 80); states add their own amount.",
+   "benefit_hi": "BPL परिवार के 60+ उम्र के लोगों को मासिक पेंशन: केंद्र का हिस्सा ₹200 (80 साल से ₹500); राज्य अपनी राशि जोड़ते हैं।",
    "all": [
     [
      "age",
@@ -1262,14 +1366,14 @@
     "pension",
     "elderly"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "ignwps",
-   "name": "Widow Pension (IGNWPS)",
-   "name_hi": "इंदिरा गांधी राष्ट्रीय विधवा पेंशन",
-   "benefit": "Monthly pension for widows aged 40–79 from poor households (states add a top-up).",
-   "benefit_hi": "गरीब परिवार की 40–79 वर्ष की विधवाओं को मासिक पेंशन।",
+   "name": "Widow Pension (PM Vidhawa Pension, earlier IGNWPS)",
+   "name_hi": "प्रधानमंत्री विधवा पेंशन (पहले इंदिरा गांधी विधवा पेंशन)",
+   "benefit": "Monthly pension for widows aged 40–79 from BPL households: central share ₹300; states add their own amount.",
+   "benefit_hi": "BPL परिवार की 40–79 वर्ष की विधवाओं को मासिक पेंशन: केंद्र का हिस्सा ₹300; राज्य अपनी राशि जोड़ते हैं।",
    "all": [
     [
      "gender",
@@ -1312,14 +1416,14 @@
     "pension",
     "women"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "igndps",
-   "name": "Disability Pension (IGNDPS)",
-   "name_hi": "इंदिरा गांधी राष्ट्रीय दिव्यांग पेंशन",
-   "benefit": "Monthly pension for people aged 18–79 with severe disability (80%+) from poor households.",
-   "benefit_hi": "गरीब परिवार के 18–79 वर्ष के गंभीर दिव्यांग (80%+) लोगों को मासिक पेंशन।",
+   "name": "Disability Pension (PM Divyangjan Pension, earlier IGNDPS)",
+   "name_hi": "प्रधानमंत्री दिव्यांगजन पेंशन (पहले इंदिरा गांधी दिव्यांग पेंशन)",
+   "benefit": "Monthly pension for BPL households: now for 80%+ disability, ages 18–79 (central share ₹300; states add more). Approved on 14 October 2026 but waiting for new guidelines: 40%+ disability, any age, ₹375 (₹625 from age 80).",
+   "benefit_hi": "BPL परिवारों के लिए मासिक पेंशन: अभी 80%+ दिव्यांगता, उम्र 18–79 (केंद्र का हिस्सा ₹300; राज्य और जोड़ते हैं)। 14 अक्टूबर 2026 को मंज़ूर, नए दिशानिर्देश आने पर लागू: 40%+ दिव्यांगता, कोई भी उम्र, ₹375 (80 साल से ₹625)।",
    "all": [
     [
      "has_disability",
@@ -1357,19 +1461,15 @@
     "pension",
     "disability"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "nfsa",
    "name": "Free ration (PM Garib Kalyan Anna Yojana / NFSA)",
    "name_hi": "मुफ्त राशन (प्रधानमंत्री गरीब कल्याण अन्न योजना)",
-   "benefit": "5 kg of free food grain per person every month for priority households; 35 kg per family for Antyodaya households.",
-   "benefit_hi": "प्राथमिकता वाले परिवारों को हर व्यक्ति 5 किलो मुफ्त अनाज हर महीने।",
+   "benefit": "Free food grain until December 2028: 5 kg per person a month for priority households, 35 kg per family a month for Antyodaya households. Your state decides who qualifies and income limits differ by state (₹2 lakh here is only a rough check). If you already hold a priority or Antyodaya card you are covered; otherwise apply to your state food department.",
+   "benefit_hi": "दिसंबर 2028 तक मुफ्त अनाज: प्राथमिकता वाले परिवार को हर व्यक्ति 5 किलो महीना, अंत्योदय परिवार को हर महीने 35 किलो प्रति परिवार। पात्रता राज्य तय करता है और आय सीमा हर राज्य में अलग है (यहाँ ₹2 लाख केवल अनुमानित जाँच है)। प्राथमिकता या अंत्योदय कार्ड पहले से है तो आप शामिल हैं; नहीं तो राज्य के खाद्य विभाग में आवेदन करें।",
    "all": [
-    [
-     "has_ration_card",
-     "false"
-    ],
     [
      "annual_income",
      "lte",
@@ -1393,14 +1493,14 @@
    "tags": [
     "food"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "pm-surya-ghar",
    "name": "PM Surya Ghar (rooftop solar)",
    "name_hi": "पीएम सूर्य घर मुफ्त बिजली योजना",
-   "benefit": "Subsidy of up to ₹78,000 for rooftop solar: up to 300 units of free electricity a month.",
-   "benefit_hi": "छत पर सोलर लगाने पर ₹78,000 तक सब्सिडी, हर महीने 300 यूनिट तक मुफ्त बिजली।",
+   "benefit": "Rooftop solar subsidy up to ₹78,000 (up to ₹85,800 in North-East and Himalayan states/UTs and island UTs) for up to 3 kW, which can generate about 300 units a month. Needs your own suitable roof, a valid electricity connection and no other solar subsidy (an earlier central rooftop subsidy counts within the 3 kW). Scheme runs till 31 March 2027.",
+   "benefit_hi": "3 kW तक के रूफटॉप सोलर पर ₹78,000 तक सब्सिडी (पूर्वोत्तर व हिमालयी राज्यों/केंद्र शासित प्रदेशों और द्वीप क्षेत्रों में ₹85,800 तक), जिससे महीने में लगभग 300 यूनिट बिजली बन सकती है। अपनी उपयुक्त छत, वैध बिजली कनेक्शन और कोई दूसरी सोलर सब्सिडी न होना ज़रूरी (पहले मिली केंद्रीय रूफटॉप सब्सिडी 3 kW की सीमा में गिनी जाती है)। योजना 31 मार्च 2027 तक।",
    "all": [
     [
      "has_pucca_house",
@@ -1421,7 +1521,7 @@
     "energy",
     "household"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "vb-g-ram-g",
@@ -1458,14 +1558,14 @@
     "worker",
     "rural"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   },
   {
    "id": "pm-vidyalaxmi",
    "name": "PM Vidyalaxmi (education loan)",
    "name_hi": "पीएम विद्यालक्ष्मी (शिक्षा ऋण)",
-   "benefit": "Collateral-free education loan for students admitted to listed top institutions; 3% interest subsidy on loans up to ₹10 lakh if family income is up to ₹8 lakh.",
-   "benefit_hi": "चुनिंदा शीर्ष संस्थानों में दाखिले पर बिना गारंटी शिक्षा ऋण; ₹8 लाख तक आय पर ₹10 लाख तक के ऋण पर 3% ब्याज सब्सिडी।",
+   "benefit": "Education loan without collateral or guarantor for students admitted on merit to a listed top institution (degree or diploma; management/NRI quota not covered), at any family income. Family income up to ₹8 lakh: 3% interest subsidy on up to ₹10 lakh during the course plus one year (1 lakh new students a year; not with another scholarship or fee reimbursement).",
+   "benefit_hi": "सूचीबद्ध शीर्ष संस्थान में मेरिट से दाखिला (डिग्री या डिप्लोमा; मैनेजमेंट/NRI कोटा शामिल नहीं) पाने वाले छात्रों को किसी भी पारिवारिक आय पर बिना गिरवी और बिना गारंटर शिक्षा ऋण। ₹8 लाख तक पारिवारिक आय पर ₹10 लाख तक के ऋण पर कोर्स अवधि और उसके एक साल बाद तक 3% ब्याज सब्सिडी (हर साल 1 लाख नए छात्र; दूसरी छात्रवृत्ति या फीस वापसी के साथ नहीं)।",
    "all": [
     [
      "occupation",
@@ -1476,14 +1576,10 @@
      "study_level",
      "in",
      [
+      "diploma",
       "ug",
       "pg"
      ]
-    ],
-    [
-     "annual_income",
-     "lte",
-     800000
     ]
    ],
    "likely_if": [
@@ -1499,12 +1595,12 @@
     "Aadhaar",
     "Fee structure"
    ],
-   "apply": "https://www.pmvidyalaxmi.co.in",
+   "apply": "https://pmvidyalaxmi.co.in",
    "tags": [
     "student",
     "loan"
    ],
-   "verified": null
+   "verified": "2026-11-28"
   }
  ]
 }
