@@ -44,6 +44,9 @@ Resources:
         AllowOrigins: ["*"]
         AllowMethods: [GET, POST, OPTIONS]
         AllowHeaders: [content-type]
+      DefaultRouteSettings:          # requests per second across everyone; daily ceilings are in app.py
+        ThrottlingRateLimit: 10
+        ThrottlingBurstLimit: 20
 
   SaathiFunction:
     Type: AWS::Serverless::Function
