@@ -29,8 +29,10 @@ def _words(alternatives):
 # "not a farmer", "don't have a pucca house" ... and "pakka ghar nahi hai", "किसान नहीं हूँ".
 _NOT_BEFORE = (rf"(?<![{_W}])(?:no|not|never|without|don't|dont|do not|doesn't|doesnt|does not)"
                r"(?:\s+(?:a|an|any|have|own|got|the))*\s*$")
-_NOT_AFTER = _nfc(r"(?:\s+(?:hai|he|hoon|hu|ka|ki|ke|wala|hamare|humare|mere|paas|pas|apna|apne|bhi|bilkul|"
-                  r"है|हूँ|हूं|का|की|के|वाला|हमारे|मेरे|पास|अपना|अपने|भी|बिल्कुल)){0,3}"
+_NOT_AFTER = _nfc(r"(?:\s+(?:hai|he|hoon|hu|ka|ki|ke|wala|wale|hamare|humare|mere|paas|pas|apna|apne|bhi|bilkul|"
+                  r"card|list|family|parivar|se|me|mein|tak|koi|"
+                  r"है|हूँ|हूं|का|की|के|वाला|वाले|हमारे|मेरे|पास|अपना|अपने|भी|बिल्कुल|"
+                  r"कार्ड|सूची|लिस्ट|परिवार|से|में|तक|कोई)){0,3}"
                   rf"\s+(?:nahi|nahin|नहीं|नही)(?![{_W}])")
 
 
@@ -45,7 +47,7 @@ def _said(t, pattern):
     return result
 
 
-_DAUGHTER = r"beti|betiyan|bitiya|bachchi|daughter|बेटी|बिटिया|बच्ची"
+_DAUGHTER = r"beti|betiyan|betiyaan|betiya|bitiya|bachchi|daughters|daughter|बेटी|बेटियाँ|बेटियां|बेटियों|बिटिया|बच्ची"
 _CHILD = _DAUGHTER + r"|beta|bete|son|bachcha|child|बेटा|बेटे|बच्चा"
 _UNIT = r"(?:saal|sal|years?|yrs?|साल|वर्ष)"
 _SELF = r"main|mai|umar|umra|age|i am|i'm|मैं|उम्र"
@@ -54,7 +56,8 @@ _CHILD_AGE = [_nfc(p) for p in (
     rf"(?P<child>{_words(_CHILD)})(?:'s|\s+(?:ki|ka|की|का))?\s+(?:umar|umra|age|उम्र)(?:\s+(?:is|hai|है))?"
     rf"\s+(?P<n>\d{{1,2}})(?:\s*{_UNIT})?",
     # "beti 6 saal", "daughter is 6 years"
-    rf"(?P<child>{_words(_CHILD)})(?:(?!{_words(_SELF)})[^.,;!?।\d]){{0,20}}?(?P<n>\d{{1,2}})\s*{_UNIT}",
+    rf"(?P<child>{_words(_CHILD)})(?:(?!{_words(_SELF)})[^.,;!?।\d]){{0,20}}?(?P<n>\d{{1,2}})"
+    rf"(?:\s*(?:and|aur|और|&)\s*(?P<n2>\d{{1,2}}))?\s*{_UNIT}",                  # "daughters are 6 and 8 years"
     # "6 saal ki beti", "6-year-old daughter"
     rf"(?P<n>\d{{1,2}})[\s-]*{_UNIT}(?:[\s-]+old)?(?:\s+(?:ki|ka|की|का))?\s+(?P<child>{_words(_CHILD)})",
 )]
@@ -66,7 +69,7 @@ def _child_ages(t):
     for pattern in _CHILD_AGE:
         for m in list(re.finditer(pattern, t)):
             if re.fullmatch(_words(_DAUGHTER), m.group("child")):
-                daughters.append(int(m.group("n")))
+                daughters += [int(n) for n in (m.group("n"), m.groupdict().get("n2")) if n]
             t = t[:m.start()] + " " * (m.end() - m.start()) + t[m.end():]
     return t, daughters
 
@@ -86,14 +89,14 @@ _UNITS = "|".join(u for u in SCALE if u != "k") + r"|k(?![a-z])"      # "35 ke" 
 _NUMS = "|".join(map(re.escape, NUM_WORDS))
 
 OCCUPATION_WORDS = [(occupation, _words(pattern)) for occupation, pattern in (
-    ("farmer", r"kisan|kisaan|farmer|farming|kheti|khet|किसान|खेती"),
-    ("student", r"student|studying|padhai|padh(?:ta|ti|te)|college|school|class \d+|छात्र|छात्रा|पढ़ाई|पढ़|पढ़ता|पढ़ती|पढ़ते"),
+    ("farmer", r"kisan|kisaan|kisani|kisano|kisanon|किसानी|किसानों|farmer|farming|kheti|khet|किसान|खेती"),
+    ("student", r"student|studying|padhai|padh(?:ta|ti|te)|college|school|class \d+|छात्र|छात्रा|विद्यार्थी|पढ़ाई|पढ़|पढ़ता|पढ़ती|पढ़ते"),
     ("street_vendor", r"thela|thele|rehdi|rehri|redi|street vendor|hawker|sabzi bech|ठेला|रेहड़ी|फेरीवाला"),
-    ("artisan", r"carpenter|barhai|darzi|tailor|kumhar|potter|lohar|blacksmith|mochi|cobbler|weaver|bunkar|mistri|kaarigar|karigar|artisan|कारीगर|दर्जी|बढ़ई|कुम्हार|लोहार|मोची|बुनकर"),
+    ("artisan", r"carpenter|barhai|darzi|tailor|kumhar|potter|lohar|blacksmith|mochi|cobbler|weaver|bunkar|mistri|kaarigar|karigar|karigari|bunkari|artisan|कारीगर|कारीगरी|बुनकरी|दर्जी|बढ़ई|कुम्हार|लोहार|मोची|बुनकर"),
     ("domestic_worker", r"domestic|maid|ghar ka kaam karti|kaamwali|घरेलू कामगार"),
-    ("construction_worker", r"construction|mazdoori|majdoori|labour|labourer|mazdoor|majdoor|मज़दूर|मजदूर|दिहाड़ी"),
-    ("driver", r"driver|auto chalata|rickshaw|e-rickshaw|ड्राइवर"),
-    ("self_employed", r"dukaan|dukan|shop|business|vyapar|व्यापार|दुकान"),
+    ("construction_worker", r"construction|mazdoori|majdoori|labour|labourer|mazdoor|majdoor|मज़दूर|मजदूर|मज़दूरी|मजदूरी|दिहाड़ी"),
+    ("driver", r"driver|driveri|ड्राइवरी|auto chalata|rickshaw|e-rickshaw|ड्राइवर"),
+    ("self_employed", r"dukaan|dukan|dukandar|दुकानें|दुकानदार|दुकानदारी|shop|shops|business|vyapar|व्यापार|दुकान"),
     ("salaried", r"naukri karta|job karta|salaried|private job|company me"),
     ("unemployed", r"berozgar|unemployed|no job|naukri nahi|looking for (?:a )?job|बेरोज़गार|बेरोजगार"),
     ("homemaker", r"housewife|homemaker|grihini|गृहिणी"),
@@ -150,9 +153,9 @@ def rules(text):
     elif search(r"\b\w+ta (hoon|hu|hun)\b|\bka (hoon|hu)\b|ता (?:हूँ|हूं)", own):
         p["gender"] = "male"
 
-    if _said(t, _words(r"gaon|gaanv|village|gram|rural|गाँव|गांव")):
+    if _said(t, _words(r"gaon|gaanv|village|gram|rural|गाँव|गांव|गाँवों|गांवों|ग्रामीण")):
         p["area"] = "rural"
-    elif _said(t, _words(r"shehar|shahar|city|town|urban|metro|शहर")):
+    elif _said(t, _words(r"shehar|shahar|shahri|city|town|urban|metro|शहर|शहरी|शहरों")):
         p["area"] = "urban"
 
     m = search(r"(?:income|aamdani|kamai|kamata|kamati|earn\w*|salary|आमदनी|कमाई|आय(?![ऀ-ॣ]))[^.।]{0,30}?"

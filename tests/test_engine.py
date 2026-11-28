@@ -92,6 +92,20 @@ def test_numbers_and_places():
     assert _money("35 ke") == 35 and _money("35k") == 35000 and _money("डेढ़ लाख") == 150000
     assert "state" not in rules("I keep goats")
 
+def test_word_forms_denials_and_two_daughters():
+    for said, job in (("मैं मज़दूरी करता हूँ", "construction_worker"), ("मैं मजदूरी करता हूँ", "construction_worker"),
+                      ("हम किसानी करते हैं", "farmer"), ("मैं ड्राइवरी करता हूँ", "driver"),
+                      ("मैं बुनकरी करता हूँ", "artisan"), ("मेरी दुकानें हैं", "self_employed")):
+        assert rules(said).get("occupation") == job, (said, rules(said))
+    assert rules("हम गाँवों में रहते हैं")["area"] == "rural" and rules("शहरी इलाके में घर है")["area"] == "urban"
+    for said in ("बीपीएल कार्ड नहीं है", "मैं बीपीएल परिवार से नहीं हूँ", "मैं बीपीएल सूची में नहीं हूँ"):
+        assert rules(said)["is_bpl"] is False, said
+    assert rules("पक्का मकान तक नहीं है")["has_pucca_house"] is False
+    assert rules("मैं अनुसूचित जाति से नहीं हूँ, ओबीसी हूँ")["social_category"] == "OBC"
+    for said in ("my daughters are 6 and 12 years old", "meri betiyaan 5 saal ki hain"):
+        p = rules(said)
+        assert p.get("has_daughter_under_10") is True and "age" not in p, (said, p)
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):
