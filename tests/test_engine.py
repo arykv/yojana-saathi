@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
 from engine import assess, next_question, SCHEMES, QUESTIONS   # noqa: E402
-from extract import rules                                      # noqa: E402
+from extract import _money, rules                              # noqa: E402
 
 def status(p):
     return {r["scheme"]["id"]: r["status"] for r in assess(p)}
@@ -56,6 +56,41 @@ def test_devanagari_farmer():
     p = rules("मैं यूपी के गाँव से किसान हूँ, 35 साल, दो एकड़ ज़मीन, सालाना आमदनी डेढ़ लाख")
     assert p["occupation"] == "farmer" and p["age"] == 35 and p["area"] == "rural"
     assert p["annual_income"] == 150000 and p["owns_farmland"]
+
+def test_childs_age_is_not_the_speakers():
+    p = rules("मेरी बेटी 6 साल की है, मैं गृहिणी हूँ, गैस कनेक्शन नहीं है")
+    assert "age" not in p, p
+    assert p["has_daughter_under_10"] is True and p["occupation"] == "homemaker"
+    assert p["gender"] == "female" and p["has_lpg"] is False
+    for said, age, young in (("मेरी बेटी 6 साल की है और मैं 30 साल की हूँ", 30, True),
+                             ("meri 6 saal ki beti hai, meri umar 32 hai", 32, True),
+                             ("I have a daughter, I am 35 years old", 35, None),
+                             ("I am 40 years old with a 12-year-old daughter", 40, False),
+                             ("beti ki umar 12 saal hai", None, False)):
+        p = rules(said)
+        assert p.get("age") == age and p.get("has_daughter_under_10") is young, (said, p)
+
+def test_hindi_words_ending_in_vowel_signs():
+    assert rules("मैं खेती करती हूँ")["occupation"] == "farmer"
+    assert rules("मैं विधवा हूँ")["is_widow"] is True
+    assert rules("मैं महिला हूँ")["gender"] == "female"
+    assert rules("हमारा पक्का मकान है।")["has_pucca_house"] is True
+    p = rules("मेरी आयु 40 साल है")
+    assert p["age"] == 40 and "annual_income" not in p, p
+
+def test_denials():
+    for said in ("I don't have a pucca house", "pakka ghar nahi hai", "मेरा पक्का मकान नहीं है", "kachcha ghar hai"):
+        assert rules(said).get("has_pucca_house") is False, said
+    assert "occupation" not in rules("I am not a farmer")
+    assert rules("I am not a widow")["is_widow"] is False
+    assert rules("ration card nahi hai")["has_ration_card"] is False
+    p = rules("main kisan hoon, gas connection nahi hai")
+    assert p["occupation"] == "farmer" and p["has_lpg"] is False, p
+    assert rules("main berozgar hoon")["occupation"] == "unemployed"
+
+def test_numbers_and_places():
+    assert _money("35 ke") == 35 and _money("35k") == 35000 and _money("डेढ़ लाख") == 150000
+    assert "state" not in rules("I keep goats")
 
 if __name__ == "__main__":
     fails = 0

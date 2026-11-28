@@ -8,31 +8,97 @@ Rules win when both read the same field, so a model mistake can never override a
 import json
 import os
 import re
+import unicodedata
 
-NUM_WORDS = {
+
+def _nfc(s):
+    """Phones and speech services write some Hindi letters in two ways; compare them in one form."""
+    return unicodedata.normalize("NFC", s)
+
+
+# Letters, digits and Devanagari vowel signs. Python's \b treats a vowel sign as a word break, so words
+# such as खेती or विधवा would never match with it. The danda (।) is left out: it ends a sentence.
+_W = r"\wऀ-ॣॱ-ॿ"
+
+
+def _words(alternatives):
+    """Match any of the alternatives as whole words, in Latin or Devanagari script."""
+    return rf"(?<![{_W}])(?:{_nfc(alternatives)})(?![{_W}])"
+
+
+# "not a farmer", "don't have a pucca house" ... and "pakka ghar nahi hai", "किसान नहीं हूँ".
+_NOT_BEFORE = (rf"(?<![{_W}])(?:no|not|never|without|don't|dont|do not|doesn't|doesnt|does not)"
+               r"(?:\s+(?:a|an|any|have|own|got|the))*\s*$")
+_NOT_AFTER = _nfc(r"(?:\s+(?:hai|he|hoon|hu|ka|ki|ke|wala|hamare|humare|mere|paas|pas|apna|apne|bhi|bilkul|"
+                  r"है|हूँ|हूं|का|की|के|वाला|हमारे|मेरे|पास|अपना|अपने|भी|बिल्कुल)){0,3}"
+                  rf"\s+(?:nahi|nahin|नहीं|नही)(?![{_W}])")
+
+
+def _said(t, pattern):
+    """True if stated, False if only ever denied, None if not mentioned."""
+    result = None
+    for m in re.finditer(_nfc(pattern), t):
+        if re.search(_NOT_BEFORE, t[:m.start()]) or re.match(_NOT_AFTER, t[m.end():]):
+            result = False
+        else:
+            return True
+    return result
+
+
+_DAUGHTER = r"beti|betiyan|bitiya|bachchi|daughter|बेटी|बिटिया|बच्ची"
+_CHILD = _DAUGHTER + r"|beta|bete|son|bachcha|child|बेटा|बेटे|बच्चा"
+_UNIT = r"(?:saal|sal|years?|yrs?|साल|वर्ष)"
+_SELF = r"main|mai|umar|umra|age|i am|i'm|मैं|उम्र"
+_CHILD_AGE = [_nfc(p) for p in (
+    # "beti ki umar 6", "son's age is 6"
+    rf"(?P<child>{_words(_CHILD)})(?:'s|\s+(?:ki|ka|की|का))?\s+(?:umar|umra|age|उम्र)(?:\s+(?:is|hai|है))?"
+    rf"\s+(?P<n>\d{{1,2}})(?:\s*{_UNIT})?",
+    # "beti 6 saal", "daughter is 6 years"
+    rf"(?P<child>{_words(_CHILD)})(?:(?!{_words(_SELF)})[^.,;!?।\d]){{0,20}}?(?P<n>\d{{1,2}})\s*{_UNIT}",
+    # "6 saal ki beti", "6-year-old daughter"
+    rf"(?P<n>\d{{1,2}})[\s-]*{_UNIT}(?:[\s-]+old)?(?:\s+(?:ki|ka|की|का))?\s+(?P<child>{_words(_CHILD)})",
+)]
+
+
+def _child_ages(t):
+    """Take children's ages out of the sentence, so they are never read as the speaker's own age."""
+    daughters = []
+    for pattern in _CHILD_AGE:
+        for m in list(re.finditer(pattern, t)):
+            if re.fullmatch(_words(_DAUGHTER), m.group("child")):
+                daughters.append(int(m.group("n")))
+            t = t[:m.start()] + " " * (m.end() - m.start()) + t[m.end():]
+    return t, daughters
+
+
+NUM_WORDS = {_nfc(k): v for k, v in {
     "ek": 1, "do": 2, "teen": 3, "char": 4, "chaar": 4, "paanch": 5, "panch": 5, "chhe": 6, "saat": 7,
     "aath": 8, "nau": 9, "das": 10, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
     "seven": 7, "eight": 8, "nine": 9, "ten": 10, "dedh": 1.5, "dhai": 2.5, "dhaai": 2.5,
     "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पांच": 5, "पाँच": 5, "छह": 6, "सात": 7, "आठ": 8, "नौ": 9, "दस": 10,
     "डेढ़": 1.5, "ढाई": 2.5,
-}
-SCALE = {"lakh": 100000, "lac": 100000, "लाख": 100000, "hazaar": 1000, "hazar": 1000, "thousand": 1000,
-         "हज़ार": 1000, "हजार": 1000, "k": 1000, "crore": 10000000, "करोड़": 10000000}
+}.items()}
+SCALE = {_nfc(k): v for k, v in {
+    "lakh": 100000, "lac": 100000, "लाख": 100000, "hazaar": 1000, "hazar": 1000, "thousand": 1000,
+    "हज़ार": 1000, "हजार": 1000, "k": 1000, "crore": 10000000, "करोड़": 10000000,
+}.items()}
+_UNITS = "|".join(u for u in SCALE if u != "k") + r"|k(?![a-z])"      # "35 ke" is not 35,000
+_NUMS = "|".join(map(re.escape, NUM_WORDS))
 
-OCCUPATION_WORDS = [
-    ("farmer", r"\b(kisan|kisaan|farmer|farming|kheti|khet|किसान|खेती)\b"),
-    ("student", r"\b(student|studying|padhai|padh(ta|ti|te)|college|school|class \d+|छात्र|छात्रा|पढ़ाई|पढ़)\b"),
-    ("street_vendor", r"\b(thela|thele|rehdi|rehri|redi|street vendor|hawker|sabzi bech|ठेला|रेहड़ी|फेरीवाला)\b"),
-    ("artisan", r"\b(carpenter|barhai|darzi|tailor|kumhar|potter|lohar|blacksmith|mochi|cobbler|weaver|bunkar|mistri|kaarigar|karigar|artisan|कारीगर|दर्जी|बढ़ई|कुम्हार|लोहार|मोची|बुनकर)\b"),
-    ("domestic_worker", r"\b(domestic|maid|ghar ka kaam karti|kaamwali|घरेलू कामगार)\b"),
-    ("construction_worker", r"\b(construction|mazdoori|majdoori|labour|labourer|mazdoor|majdoor|मज़दूर|मजदूर|दिहाड़ी)\b"),
-    ("driver", r"\b(driver|auto chalata|rickshaw|e-rickshaw|ड्राइवर)\b"),
-    ("self_employed", r"\b(dukaan|dukan|shop|business|vyapar|व्यापार|दुकान)\b"),
-    ("salaried", r"\b(naukri karta|job karta|salaried|private job|company me)\b"),
-    ("unemployed", r"\b(berozgar|unemployed|no job|naukri nahi|looking for (a )?job|बेरोज़गार|बेरोजगार)\b"),
-    ("homemaker", r"\b(housewife|homemaker|grihini|गृहिणी)\b"),
-    ("retired", r"\b(retired|retire|सेवानिवृत्त)\b"),
-]
+OCCUPATION_WORDS = [(occupation, _words(pattern)) for occupation, pattern in (
+    ("farmer", r"kisan|kisaan|farmer|farming|kheti|khet|किसान|खेती"),
+    ("student", r"student|studying|padhai|padh(?:ta|ti|te)|college|school|class \d+|छात्र|छात्रा|पढ़ाई|पढ़|पढ़ता|पढ़ती|पढ़ते"),
+    ("street_vendor", r"thela|thele|rehdi|rehri|redi|street vendor|hawker|sabzi bech|ठेला|रेहड़ी|फेरीवाला"),
+    ("artisan", r"carpenter|barhai|darzi|tailor|kumhar|potter|lohar|blacksmith|mochi|cobbler|weaver|bunkar|mistri|kaarigar|karigar|artisan|कारीगर|दर्जी|बढ़ई|कुम्हार|लोहार|मोची|बुनकर"),
+    ("domestic_worker", r"domestic|maid|ghar ka kaam karti|kaamwali|घरेलू कामगार"),
+    ("construction_worker", r"construction|mazdoori|majdoori|labour|labourer|mazdoor|majdoor|मज़दूर|मजदूर|दिहाड़ी"),
+    ("driver", r"driver|auto chalata|rickshaw|e-rickshaw|ड्राइवर"),
+    ("self_employed", r"dukaan|dukan|shop|business|vyapar|व्यापार|दुकान"),
+    ("salaried", r"naukri karta|job karta|salaried|private job|company me"),
+    ("unemployed", r"berozgar|unemployed|no job|naukri nahi|looking for (?:a )?job|बेरोज़गार|बेरोजगार"),
+    ("homemaker", r"housewife|homemaker|grihini|गृहिणी"),
+    ("retired", r"retired|retire|सेवानिवृत्त"),
+)]
 
 STATES = ["andhra pradesh", "arunachal pradesh", "assam", "bihar", "chhattisgarh", "goa", "gujarat", "haryana",
           "himachal pradesh", "jharkhand", "karnataka", "kerala", "madhya pradesh", "maharashtra", "manipur",
@@ -44,116 +110,135 @@ STATE_ALIASES = {"up": "uttar pradesh", "mp": "madhya pradesh", "bengal": "west 
 
 def _money(text):
     """'1.5 lakh' -> 150000, 'dedh lakh' -> 150000, '20,000' -> 20000, 'teen hazaar' -> 3000."""
-    t = text.lower().replace(",", "")
-    m = re.search(r"(\d+(?:\.\d+)?)\s*(lakh|lac|लाख|hazaar|hazar|thousand|हज़ार|हजार|k|crore|करोड़)?", t)
+    t = _nfc(text.lower().replace(",", ""))
+    m = re.search(rf"(\d+(?:\.\d+)?)\s*({_UNITS})?", t)
     if m:
         return float(m.group(1)) * SCALE.get(m.group(2) or "", 1)
-    m = re.search(r"(" + "|".join(map(re.escape, NUM_WORDS)) + r")\s+(lakh|lac|लाख|hazaar|hazar|thousand|हज़ार|हजार)", t)
+    m = re.search(rf"({_NUMS})\s+({_UNITS})", t)
     if m:
         return NUM_WORDS[m.group(1)] * SCALE[m.group(2)]
-    return None
+    return NUM_WORDS.get(t.strip(" .!?।"))
 
 
 def rules(text):
-    t = " " + text.lower() + " "
+    t = _nfc(" " + text.lower() + " ")
     p = {}
-    for occ, pat in OCCUPATION_WORDS:
-        if re.search(pat, t):
-            p["occupation"] = occ
+
+    def search(pattern, where):
+        return re.search(_nfc(pattern), where)
+
+    for occupation, pattern in OCCUPATION_WORDS:
+        if _said(t, pattern):
+            p["occupation"] = occupation
             break
-    m = re.search(r"(\d{1,3})\s*(saal|sal|years?|yrs?|y/o|वर्ष|साल|ki umar|की उम्र)", t) or \
-        re.search(r"(?:age|umar|umra|उम्र)\s*(?:is|hai|है)?\s*(\d{1,3})", t)
+
+    own, daughters = _child_ages(t)       # "own" is the sentence without the children's ages
+    if daughters:
+        p["has_daughter_under_10"] = min(daughters) < 10
+    m = search(r"(\d{1,3})\s*(saal|sal|years?|yrs?|y/o|वर्ष|साल|ki umar|की उम्र)", own) or \
+        search(r"(?:age|umar|umra|उम्र|आयु)\s*(?:is|hai|है)?\s*(\d{1,3})", own)
     if m:
         p["age"] = int(m.group(1))
-    if re.search(r"\b(mahila|aurat|woman|female|lady|girl|beti hoon|main ek ladki|महिला|औरत|लड़की)\b", t) or \
-            re.search(r"\b(karti hoon|karti hu|rehti hoon|rahti hoon|padhti|करती हूँ|रहती हूँ)\b", t):
+
+    if search(_words(r"mahila|aurat|woman|female|lady|girl|beti hoon|main ek ladki|housewife|grihini|महिला|औरत|लड़की|गृहिणी"), own) or \
+            search(_words(r"karti hoon|karti hu|rehti hoon|rahti hoon|padhti|करती हूँ|करती हूं|रहती हूँ|रहती हूं"), own):
         p["gender"] = "female"
-    elif re.search(r"\b(purush|aadmi|man|male|ladka|karta hoon|karta hu|rehta hoon|rahta hoon|padhta|करता हूँ|रहता हूँ)\b", t):
+    elif search(_words(r"purush|aadmi|man|male|ladka|karta hoon|karta hu|rehta hoon|rahta hoon|padhta|करता हूँ|करता हूं|रहता हूँ|रहता हूं|पुरुष|आदमी"), own):
         p["gender"] = "male"
-    elif re.search(r"\b\w+ti (hoon|hu|hun)\b|\bki (hoon|hu)\b|\w+ती हूँ", t):
+    elif search(r"\b\w+ti (hoon|hu|hun)\b|\bki (hoon|hu)\b|ती (?:हूँ|हूं)", own):
         p["gender"] = "female"
-    elif re.search(r"\b\w+ta (hoon|hu|hun)\b|\bka (hoon|hu)\b|\w+ता हूँ", t):
+    elif search(r"\b\w+ta (hoon|hu|hun)\b|\bka (hoon|hu)\b|ता (?:हूँ|हूं)", own):
         p["gender"] = "male"
-    if re.search(r"\b(gaon|gaanv|village|gram|rural|गाँव|गांव)\b", t):
+
+    if _said(t, _words(r"gaon|gaanv|village|gram|rural|गाँव|गांव")):
         p["area"] = "rural"
-    elif re.search(r"\b(shehar|shahar|city|town|urban|metro|शहर)\b", t):
+    elif _said(t, _words(r"shehar|shahar|city|town|urban|metro|शहर")):
         p["area"] = "urban"
-    m = re.search(r"(?:income|aamdani|kamai|kamata|kamati|earn\w*|salary|आमदनी|कमाई|आय)[^.]{0,30}?"
-                  r"((?:\d[\d,.]*|" + "|".join(map(re.escape, NUM_WORDS)) + r")\s*(?:lakh|lac|लाख|hazaar|hazar|thousand|हज़ार|हजार|k)?)"
-                  r"\s*(per month|a month|every month|mahina|mahine|monthly|month|महीना|महीने)?", t)
+
+    m = search(r"(?:income|aamdani|kamai|kamata|kamati|earn\w*|salary|आमदनी|कमाई|आय(?![ऀ-ॣ]))[^.।]{0,30}?"
+               rf"((?:\d[\d,.]*|{_NUMS})\s*(?:{_UNITS})?)"
+               r"\s*(per month|a month|every month|mahina|mahine|monthly|month|महीना|महीने)?", own)
     if m:
-        amt = _money(m.group(1))
-        if amt:
+        amount = _money(m.group(1))
+        if amount:
             if m.group(2):
-                p["monthly_income"] = amt
-                p["annual_income"] = amt * 12
+                p["monthly_income"] = amount
+                p["annual_income"] = amount * 12
             else:
-                p["annual_income"] = amt
+                p["annual_income"] = amount
     if "annual_income" not in p:
-        m = re.search(r"(mahine|mahina|month|monthly|महीने|महीना)[^.]{0,12}?(\d[\d,.]*\s*(?:k|hazaar|hazar|thousand|हज़ार|हजार)?)"
-                      r"[^.]{0,6}?(kamata|kamati|kamate|kamaata|kamaati|earn|कमाता|कमाती)", t) or \
-            re.search(r"(\d[\d,.]*\s*(?:k|hazaar|hazar|thousand|हज़ार|हजार)?)\s*(?:rupees|rs|rupaye|रुपये)?\s*"
-                      r"(mahina|mahine|per month|a month|monthly|महीना|महीने)", t)
+        number = r"\d[\d,.]*\s*(?:k(?![a-z])|hazaar|hazar|thousand|हज़ार|हजार)?"
+        before = search(rf"(?:mahine|mahina|month|monthly|महीने|महीना)[^.]{{0,12}}?({number})"
+                        r"[^.]{0,6}?(?:kamata|kamati|kamate|kamaata|kamaati|earn|कमाता|कमाती)", own)
+        after = search(rf"({number})\s*(?:rupees|rs|rupaye|रुपये)?\s*"
+                       r"(?:mahina|mahine|per month|a month|monthly|महीना|महीने)", own)
+        m = before or after
         if m:
-            amt = _money(m.group(2) if m.lastindex and m.lastindex >= 3 else m.group(1))
-            if amt:
-                p["monthly_income"] = amt
-                p["annual_income"] = amt * 12
-    for s in STATES:
-        if s in t:
-            p["state"] = s
-    for k, v in STATE_ALIASES.items():
-        if re.search(rf"\b{re.escape(k)}\b", t):
-            p["state"] = v
-    if re.search(r"\b(sc|dalit|anusuchit jati|अनुसूचित जाति)\b", t):
-        p["social_category"] = "SC"
-    elif re.search(r"\b(st|adivasi|tribal|anusuchit janjati|आदिवासी)\b", t):
-        p["social_category"] = "ST"
-    elif re.search(r"\b(obc|pichda|ओबीसी)\b", t):
-        p["social_category"] = "OBC"
-    elif re.search(r"\b(general|samanya|सामान्य)\b", t):
-        p["social_category"] = "GEN"
-    m = re.search(r"(\d+(?:\.\d+)?|" + "|".join(map(re.escape, NUM_WORDS)) + r")\s*(acre|ekad|ekar|bigha|hectare|एकड़|बीघा)", t)
+            amount = _money(m.group(1))
+            if amount:
+                p["monthly_income"] = amount
+                p["annual_income"] = amount * 12
+
+    for state in STATES:
+        if search(_words(re.escape(state)), t):
+            p["state"] = state
+    for alias, state in STATE_ALIASES.items():
+        if search(_words(re.escape(alias)), t):
+            p["state"] = state
+    for code, pattern in (("SC", r"sc|dalit|anusuchit jati|अनुसूचित जाति"),
+                          ("ST", r"st|adivasi|tribal|anusuchit janjati|आदिवासी|अनुसूचित जनजाति"),
+                          ("OBC", r"obc|pichda|ओबीसी"),
+                          ("GEN", r"general|samanya|सामान्य")):
+        if _said(t, _words(pattern)):
+            p["social_category"] = code
+            break
+
+    m = search(rf"(\d+(?:\.\d+)?|{_NUMS})\s*(acre|ekad|ekar|bigha|hectare|एकड़|बीघा)", t)
     if m:
         n = float(m.group(1)) if m.group(1)[0].isdigit() else NUM_WORDS[m.group(1)]
         unit = m.group(2)
-        p["land_hectares"] = round(n * (0.4047 if unit in ("acre", "ekad", "ekar", "एकड़") else
-                                        0.25 if unit in ("bigha", "बीघा") else 1.0), 2)
+        per_unit = 0.4047 if unit in ("acre", "ekad", "ekar", _nfc("एकड़")) else \
+            0.25 if unit in ("bigha", _nfc("बीघा")) else 1.0
+        p["land_hectares"] = round(n * per_unit, 2)
         p["owns_farmland"] = True
-    if re.search(r"\b(ration card|rashan card|राशन कार्ड)\b", t):
-        p["has_ration_card"] = not re.search(r"(ration|rashan|राशन) card (nahi|nahin|नहीं)|no ration card", t)
-    if re.search(r"\b(bpl)\b", t):
-        p["is_bpl"] = True
-    if re.search(r"\b(kachcha|kaccha|kutcha|jhuggi|jhopdi|kacha ghar|कच्चा|झुग्गी)\b", t):
+
+    ration = _said(t, _words(r"ration card|rashan card|राशन कार्ड"))
+    if ration is not None:
+        p["has_ration_card"] = ration
+    bpl = _said(t, _words(r"bpl|बीपीएल"))
+    if bpl is not None:
+        p["is_bpl"] = bpl
+    if _said(t, _words(r"kachcha|kaccha|kutcha|kacha ghar|jhuggi|jhopdi|कच्चा|झुग्गी")):
         p["has_pucca_house"] = False
-    elif re.search(r"\b(pakka ghar|pucca house|pakka makaan|पक्का)\b", t):
-        p["has_pucca_house"] = True
-    if re.search(r"\b(garbhvati|pregnant|गर्भवती)\b", t):
-        p["is_pregnant"] = True
-        p["gender"] = "female"
-    if re.search(r"\b(vidhwa|widow|विधवा)\b", t):
-        p["is_widow"] = True
-        p["gender"] = "female"
-    if re.search(r"\b(viklang|divyang|disabled|disability|handicap|दिव्यांग|विकलांग)\b", t):
-        p["has_disability"] = True
-    if re.search(r"(beti|bitiya|daughter|बेटी)", t):
-        m2 = re.search(r"(beti|bitiya|daughter|बेटी)[^.]{0,20}?(\d{1,2})\s*(saal|sal|years?|साल)", t)
-        if m2:
-            p["has_daughter_under_10"] = int(m2.group(2)) < 10
-    if re.search(r"(gas (connection )?(nahi|nahin)|no (lpg|gas)|chulha|लकड़ी|चूल्हा)", t):
+    else:
+        pucca = _said(t, _words(r"(?:pakka|pucca) (?:ghar|makaan|makan|house|home)|(?:ghar|makaan|makan) (?:pakka|pucca)|पक्का (?:घर|मकान)|(?:घर|मकान) पक्का"))
+        if pucca is not None:
+            p["has_pucca_house"] = pucca
+    for field, pattern, women_only in (
+            ("is_pregnant", r"garbhvati|pregnant|गर्भवती", True),
+            ("is_widow", r"vidhwa|widow|विधवा", True),
+            ("has_disability", r"viklang|divyang|disabled|disability|handicap|handicapped|दिव्यांग|विकलांग", False)):
+        stated = _said(t, _words(pattern))
+        if stated is not None:
+            p[field] = stated
+            if stated and women_only:
+                p["gender"] = "female"
+
+    if search(r"gas (connection )?(nahi|nahin)|lpg (connection )?(nahi|nahin)|no (lpg|gas)|(do not|don't|dont) have (a )?(gas|lpg)|"
+              r"chulh|चूल्ह|लकड़ी (पर|से)|(गैस|एलपीजी)( कनेक्शन)? (नहीं|नही)", t):
         p["has_lpg"] = False
-    if re.search(r"(bank (khata|account) (nahi|nahin)|no bank account|खाता नहीं)", t):
+    if search(r"bank (khata|account) (nahi|nahin)|no bank account|खाता नहीं", t):
         p["has_bank_account"] = False
-    elif re.search(r"(bank (khata|account) (hai|he)|have a bank account)", t):
+    elif search(r"bank (khata|account) (hai|he)|have a bank account|बैंक खाता है", t):
         p["has_bank_account"] = True
     if re.search(r"(top \d+ ?%|percentile|topper)", t):
         p["class12_top20"] = True
     if re.search(r"\b(btech|b\.tech|engineering|polytechnic|diploma|pharmacy|iti)\b", t):
         p["technical_course"] = True
-        p["study_level"] = "diploma" if re.search(r"(polytechnic|diploma|iti)", t) else "ug"
+        p["study_level"] = "diploma" if re.search(r"\b(polytechnic|diploma|iti)\b", t) else "ug"
     elif re.search(r"\b(ba|bsc|bcom|b\.a|b\.sc|b\.com|graduation|college)\b", t):
         p.setdefault("study_level", "ug")
-    m = re.search(r"class\s*(\d{1,2})|(\d{1,2})(?:th|vi|vin|वीं)\s*(?:class|kaksha|me|mein|में)", t)
+    m = search(r"class\s*(\d{1,2})|(\d{1,2})(?:th|vi|vin|वीं)\s*(?:class|kaksha|me|mein|में)", own)
     if m:
         c = int(m.group(1) or m.group(2))
         p["study_level"] = "8" if c <= 8 else "9-10" if c <= 10 else "11-12"
@@ -172,7 +257,8 @@ has_pucca_house (bool), owns_house (bool), has_ration_card (bool), is_bpl (bool)
 has_bank_account (bool), has_daughter_under_10 (bool), is_pregnant (bool), is_widow (bool), has_disability (bool),
 study_level ("8"|"9-10"|"11-12"|"diploma"|"ug"|"pg"), class12_top20 (bool, top 20% of class 12 board), technical_course (bool),
 income_tax_payer (bool), govt_employee (bool), has_epf_esic_nps (bool), wants_business_loan (bool).
-Omit anything not clearly stated. 1 lakh = 100000. 1 acre = 0.4047 hectare.
+Omit anything not clearly stated. 1 lakh = 100000. 1 acre = 0.4047 hectare. Never report a child's or other
+relative's age as the speaker's age.
 If the message is an answer to this question, read it in that light: {question}
 Message: {text}"""
 
