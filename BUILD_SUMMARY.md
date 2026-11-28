@@ -40,15 +40,17 @@ All of it is defined in one AWS SAM template (`template.yaml`) and deployed with
 - **Deterministic eligibility.** The rules live in `backend/schemes.json`, readable by anyone. The engine evaluates each condition as pass, fail or unknown, so it can say *eligible*, *likely*, *possible* or *no*. Hallucinated eligibility is impossible by construction.
 - **Smart questioning.** The next question is the unknown fact that appears in the most undecided schemes, weighted toward schemes that are close to a decision.
   Prerequisites stop irrelevant questions (pregnancy only for women; class 12 marks only for students).
-- **Two-layer understanding.** A fast rule-based Hindi/Hinglish reader runs first and costs nothing. Bedrock fills only the gaps, and explicit statements override the model.
+- **Two-layer understanding.** A rule-based Hindi/Hinglish reader and Bedrock both read each typed or spoken message. Where the person said something explicitly, the rule-based reading overrides the model.
 - **Graceful degradation.** If Bedrock is unavailable, the rule-based reader still works. If Polly fails, the browser's own voice reads aloud. If there's no microphone, users can type or tap.
-- **Free Tier friendly.** Lambda, API Gateway, DynamoDB, S3 and CloudFront all sit within free-tier limits at demo scale. Transcribe, Polly and Bedrock cost fractions of a rupee per conversation.
+- **Voice that cannot time out.** The page uploads the clip, gets a Transcribe job id and asks again until the words are ready, so a slow job never hits the 30-second API limit.
+- **Spend guard.** The API is public, so API Gateway throttles requests, every paid call has a size limit, and Transcribe, Polly and Bedrock calls have daily ceilings counted in DynamoDB.
+- **Free Tier friendly.** Lambda, API Gateway, DynamoDB, S3 and CloudFront sit within free-tier limits at demo scale. Transcribe and Polly are the main costs (see below).
 
 ## Development process
 1. Collected central schemes from official portals and wrote each one as explicit rules with official links. Teammates then cross-checked thresholds against the portals.
 2. Built and unit-tested the engine and profile reader locally (`dev_server.py` runs the same Lambda handler without AWS).
 3. Designed a phone-first UI for low-literacy users: big buttons, Hindi first, every result readable aloud.
-4. Wrote the SAM template, deployed to `ap-south-1` (Mumbai), and tested end to end with real Hindi and English voice clips.
+4. Wrote the SAM template for `ap-south-1` (Mumbai).
 
 ## Cost per conversation (estimate)
-About 30 seconds of Transcribe (about ₹1), a few short Nova Lite calls (a few paise) and about 1,500 characters of neural Polly across the conversation (about ₹2) come to **roughly ₹3 per conversation** at list prices. Lambda, API Gateway and DynamoDB are effectively free at this scale.
+Between 30 seconds and 2 minutes of Transcribe (about ₹1 to ₹4), a few short Nova Lite calls (a few paise) and about 1,500 characters of neural Polly (about ₹2) come to **roughly ₹3 to ₹8 per conversation** at list prices, depending mostly on how long the person talks. Lambda, API Gateway and DynamoDB are effectively free at this scale.

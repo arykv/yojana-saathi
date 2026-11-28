@@ -19,22 +19,25 @@ No name, phone number or Aadhaar is collected. Sessions expire in 24 hours and v
 ```bash
 python3 dev_server.py          # http://localhost:8787  (typing works; voice needs AWS)
 python3 tests/test_engine.py   # engine and Hindi/English reader tests
+python3 tests/test_app.py      # API limits and the two-step voice flow (no AWS needed)
 ```
 
 ## Deploy to AWS (ap-south-1, Mumbai)
 ```bash
-brew install awscli aws-sam-cli
-aws configure                  # your own keys, region ap-south-1
-./deploy.sh                    # builds, deploys, uploads the site, prints the live URL
+brew install awscli aws-sam-cli   # Windows: winget install Amazon.AWSCLI Amazon.SAM-CLI (one per command)
+aws login                         # or: aws configure; region ap-south-1
+./deploy.sh                       # builds, deploys, uploads the site, prints the live URL (Windows: Git Bash)
 ```
-Before deploying, enable **Amazon Nova Lite** under Bedrock → Model access (Mumbai).
+The app calls Amazon Nova Lite through the `apac.amazon.nova-lite-v1:0` inference profile.
+
+Daily ceilings for paid calls are in `backend/app.py` (`DAILY_LIMITS`). Set an AWS Budgets alert as well.
 
 ## Layout
 | Path | What |
 |---|---|
 | `backend/schemes.json` | The rule book: 38 schemes as explicit conditions, with benefits in English and Hindi, documents and official links |
 | `backend/engine.py` | Pass/fail/unknown evaluation, the eligible/likely/possible statuses, and next-question selection |
-| `backend/extract.py` | Hindi, Hinglish and English profile reader (rules first, Bedrock for the gaps) |
+| `backend/extract.py` | Hindi, Hinglish and English profile reader (Bedrock plus rules; explicit statements win) |
 | `backend/app.py` | Lambda handler: `/chat`, `/voice` (Transcribe), `/speak` (Polly), `/schemes` |
 | `frontend/index.html` | Phone-first, Hindi-first UI (no framework, about 20 KB) |
 | `template.yaml` | AWS SAM: Lambda, HTTP API, DynamoDB, S3, CloudFront |
