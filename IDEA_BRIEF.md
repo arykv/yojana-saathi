@@ -1,6 +1,6 @@
 # Yojana Saathi: idea brief
 
-**Team Saathi, Masters' Union · Techfest Campus to Cloud Hackathon (AWS)**
+**Team Claudus, Masters' Union · Techfest Campus to Cloud Hackathon (AWS)**
 
 ## The problem
 India runs hundreds of central welfare schemes and scholarships, and the government's own myScheme portal lists thousands once state schemes are counted.

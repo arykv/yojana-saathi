@@ -1,7 +1,7 @@
 # योजना साथी · Yojana Saathi
 
 **Speak in Hindi or English, and find the government schemes and scholarships you qualify for.**
-Team Saathi, Masters' Union · Techfest IIT Bombay, Campus to Cloud Hackathon (AWS).
+Team Claudus, Masters' Union · Techfest IIT Bombay, Campus to Cloud Hackathon (AWS).
 
 - **Live:** `<CloudFront URL after deploy>`
 - [Idea brief](IDEA_BRIEF.md) · [Build summary](BUILD_SUMMARY.md) · [Rule sources](SOURCES.md)
