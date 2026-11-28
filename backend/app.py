@@ -1,7 +1,7 @@
 """Yojana Saathi API: one AWS Lambda behind an API Gateway HTTP API.
 
 POST /chat    {"session": id?, "text": "...", "lang": "hi"|"en", "answer": {"field": .., "value": ..}?}
-POST /voice   {"session": id?, "audio": base64 webm/ogg/mp4, "format": .., "lang": ..} -> {"job": id}
+POST /voice   {"session": id?, "audio": base64 WAV (16 kHz mono, up to 21 s), "lang": ..} -> {"job": id}
 POST /voice   {"session": id?, "job": id, "lang": ..}    -> {"pending": true}, or the /chat reply plus "heard"
 POST /speak   {"text": "...", "lang": ..}                                -> Polly MP3 (base64)
 GET  /schemes                                                          -> the rule book, for transparency
@@ -13,6 +13,7 @@ import base64
 import json
 import os
 import re
+import struct
 import time
 import uuid
 
@@ -23,12 +24,14 @@ TABLE = os.environ.get("SESSIONS_TABLE")
 AUDIO_BUCKET = os.environ.get("AUDIO_BUCKET")
 _mem = {}   # local development store
 
-DAILY_LIMITS = {"voice": 100, "speak": 600, "chat": 2000}   # paid calls per UTC day, all users together
+DAILY_LIMITS = {"voice": 300, "speak": 600, "chat": 2000}   # paid calls per UTC day, all users together
 MAX_TEXT = 600              # characters read from one message
 MAX_SPEAK = 600             # characters Polly reads in one call
-MAX_AUDIO_B64 = 700_000     # a 20 second phone recording, with room to spare
+SAMPLE_RATE = 16_000        # the page sends 16 kHz mono 16-bit WAV, so bytes are a fixed measure of time
+MAX_SECONDS = 21            # Transcribe bills by the second
+MAX_AUDIO_BYTES = 44 + SAMPLE_RATE * 2 * MAX_SECONDS
+MAX_AUDIO_B64 = (MAX_AUDIO_BYTES + 2) // 3 * 4
 MAX_BODY = MAX_AUDIO_B64 + 2_000
-AUDIO_FORMATS = ("webm", "mp4", "ogg")
 SESSION_ID = re.compile(r"[0-9a-f]{32}")
 JOB_ID = re.compile(r"ys-[0-9a-f]{32}")
 YES_WORDS = {"haan", "ha", "han", "yes", "ji", "ji haan", "हाँ", "हां", "हाँ जी", "जी हाँ", "जी हां", "जी"}
@@ -38,9 +41,9 @@ NO_WORDS = {"nahi", "nahin", "no", "na", "ji nahi", "नहीं", "ना", "�
 class Refused(Exception):
     """A request we turn away, with the HTTP status to send back."""
 
-    def __init__(self, code, error):
+    def __init__(self, code, error, **extra):
         super().__init__(error)
-        self.code, self.error = code, error
+        self.code, self.body = code, {"error": error, **extra}
 
 
 def _ddb():
@@ -76,7 +79,7 @@ def spend(kind):
             ExpressionAttributeNames={"#n": "n", "#t": "ttl"},
             ExpressionAttributeValues={":one": 1, ":max": DAILY_LIMITS[kind], ":ttl": now + 172800})
     except table.meta.client.exceptions.ConditionalCheckFailedException:
-        raise Refused(429, "Today's limit for this demo has been reached. Please try again tomorrow.")
+        raise Refused(429, "Today's limit for this demo has been reached. Please try again tomorrow.", daily=True)
 
 
 def _cast(field, value):
@@ -179,15 +182,28 @@ def chat(body):
     }
 
 
-def start_transcription(audio_b64, fmt):
+def read_wav(audio_b64):
+    """The clip's bytes if it is a short 16 kHz mono 16-bit PCM WAV, else None."""
+    try:
+        data = base64.b64decode(audio_b64, validate=True)
+        if not 44 < len(data) <= MAX_AUDIO_BYTES:
+            return None
+        riff, _, wave, fmt, size, code, channels, rate, _, _, bits, tag = struct.unpack("<4sI4s4sIHHIIHH4s", data[:40])
+    except (ValueError, struct.error):
+        return None
+    expected = (b"RIFF", b"WAVE", b"fmt ", 16, 1, 1, SAMPLE_RATE, 16, b"data")
+    return data if (riff, wave, fmt, size, code, channels, rate, bits, tag) == expected else None
+
+
+def start_transcription(clip):
     """Start an Amazon Transcribe batch job on a short clip, with Hindi/English language identification."""
     import boto3
     s3, tr = boto3.client("s3"), boto3.client("transcribe")
-    key = f"clips/{uuid.uuid4().hex}.{fmt}"
-    s3.put_object(Bucket=AUDIO_BUCKET, Key=key, Body=base64.b64decode(audio_b64))
+    key = f"clips/{uuid.uuid4().hex}.wav"
+    s3.put_object(Bucket=AUDIO_BUCKET, Key=key, Body=clip)
     job = "ys-" + uuid.uuid4().hex
     tr.start_transcription_job(
-        TranscriptionJobName=job, Media={"MediaFileUri": f"s3://{AUDIO_BUCKET}/{key}"}, MediaFormat=fmt,
+        TranscriptionJobName=job, Media={"MediaFileUri": f"s3://{AUDIO_BUCKET}/{key}"}, MediaFormat="wav",
         IdentifyLanguage=True, LanguageOptions=["hi-IN", "en-IN"],
         OutputBucketName=AUDIO_BUCKET, OutputKey=f"out/{job}.json")
     return job
@@ -224,13 +240,16 @@ def voice(body):
         out = chat({**body, "text": heard, "answer": None})
         out["heard"] = heard
         return out
-    audio, fmt = body.get("audio"), body.get("format", "webm")
-    if not isinstance(audio, str) or not audio or fmt not in AUDIO_FORMATS:
+    audio = body.get("audio")
+    if not isinstance(audio, str) or not audio:
         raise Refused(400, "No recording received.")
     if len(audio) > MAX_AUDIO_B64:
         raise Refused(413, "That recording is too long.")
+    clip = read_wav(audio)
+    if clip is None:
+        raise Refused(400, "That recording could not be read.")
     spend("voice")
-    return {"job": start_transcription(audio, fmt)}
+    return {"job": start_transcription(clip)}
 
 
 def speak(text, lang):
@@ -278,7 +297,7 @@ def handler(event, context=None):
             spend("chat")                       # typed text goes to Bedrock; button taps do not
         return _resp(200, chat({**body, "text": text}))
     except Refused as r:
-        return _resp(r.code, {"error": r.error})
+        return _resp(r.code, r.body)
     except Exception as e:
         print("error", repr(e))
         return _resp(500, {"error": "Something went wrong. Please try again."})

@@ -150,20 +150,26 @@ function bubble(cls, text, heard){
 
 async function api(path, body){
   const r = await fetch(API + path, {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify(body)});
-  if (!r.ok) throw Object.assign(new Error(r.status), {status: r.status});
+  if (!r.ok){
+    const info = await r.json().catch(() => ({}));
+    throw Object.assign(new Error(r.status), {status: r.status, daily: info.daily});
+  }
   return r.json();
 }
 
 // Voice is two steps: send the clip, then ask until the transcript is ready.
 async function voice(payload){
-  const {job} = await api("/voice", {session, lang, audio: payload.audio, format: payload.format});
+  const {job} = await api("/voice", {session, lang, audio: payload.audio});
   let last = new Error("timeout");
   for (let i = 0; i < 40; i++){
     await new Promise(done => setTimeout(done, 1200));
     try{
       const out = await api("/voice", {session, lang, job});
       if (!out.pending) return out;
-    }catch(e){ if (e.status !== 429) throw e; last = e; }   // briefly throttled: keep asking
+    }catch(e){   // a dropped connection, a server hiccup or brief throttling: keep asking, the job is still running
+      if (e.daily || (e.status >= 400 && e.status < 500 && e.status !== 429)) throw e;
+      last = e;
+    }
   }
   throw last;
 }
@@ -245,10 +251,36 @@ async function speakText(text){
 }
 
 // Voice in: record a short clip and send it to Amazon Transcribe through the API.
+// Transcribe bills by the second, so the clip goes as plain 16 kHz mono WAV: the server can then limit its length.
+async function toWav(blob){
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  try{
+    const sound = await ctx.decodeAudioData(await blob.arrayBuffer());
+    const input = sound.getChannelData(0), step = sound.sampleRate / 16000;
+    const n = Math.min(Math.floor(input.length / step), 16000 * 20);
+    const view = new DataView(new ArrayBuffer(44 + n * 2));
+    const tag = (at, s) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+    tag(0, "RIFF"); view.setUint32(4, 36 + n * 2, true); tag(8, "WAVEfmt ");
+    [[16, 16, 4], [20, 1, 2], [22, 1, 2], [24, 16000, 4], [28, 32000, 4], [32, 2, 2], [34, 16, 2]]
+      .forEach(([at, v, size]) => size === 4 ? view.setUint32(at, v, true) : view.setUint16(at, v, true));
+    tag(36, "data"); view.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++){
+      const from = Math.floor(i * step), to = Math.max(from + 1, Math.floor((i + 1) * step));
+      let sum = 0; for (let j = from; j < to; j++) sum += input[j];
+      view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sum / (to - from))) * 32767, true);
+    }
+    return new Uint8Array(view.buffer);
+  } finally { ctx.close(); }
+}
+function base64(bytes){
+  let s = ""; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(s);
+}
 let rec, chunks = [];
 $("#mic").onclick = async () => {
   unlockAudio();
   if (rec && rec.state === "recording"){ rec.stop(); return; }
+  if (busy) return;   // a reply is still on its way: a recording made now would be thrown away
   try{
     const stream = await navigator.mediaDevices.getUserMedia({audio:true});
     const type = ["audio/webm","audio/mp4","audio/ogg"].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
@@ -256,10 +288,8 @@ $("#mic").onclick = async () => {
     rec.ondataavailable = e => chunks.push(e.data);
     rec.onstop = async () => {
       stream.getTracks().forEach(t => t.stop()); $("#mic").classList.remove("rec"); $("#hint").textContent = T[lang].hint;
-      const blob = new Blob(chunks, {type: rec.mimeType}); const buf = await blob.arrayBuffer();
-      let s = ""; new Uint8Array(buf).forEach(b => s += String.fromCharCode(b));
-      const fmt = rec.mimeType.includes("mp4") ? "mp4" : rec.mimeType.includes("ogg") ? "ogg" : "webm";
-      send({audio: btoa(s), format: fmt});
+      try{ send({audio: base64(await toWav(new Blob(chunks, {type: rec.mimeType})))}); }
+      catch(e){ bubble("bot", T[lang].err); }
     };
     rec.start(); $("#mic").classList.add("rec"); $("#hint").textContent = T[lang].listening;
     setTimeout(() => rec && rec.state === "recording" && rec.stop(), 20000);
