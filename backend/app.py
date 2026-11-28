@@ -1,24 +1,46 @@
 """Yojana Saathi API: one AWS Lambda behind an API Gateway HTTP API.
 
 POST /chat    {"session": id?, "text": "...", "lang": "hi"|"en", "answer": {"field": .., "value": ..}?}
-POST /voice   {"session": id?, "audio": base64 webm/ogg/mp4, "lang": ..}  -> Transcribe, then /chat
+POST /voice   {"session": id?, "audio": base64 webm/ogg/mp4, "format": .., "lang": ..} -> {"job": id}
+POST /voice   {"session": id?, "job": id, "lang": ..}    -> {"pending": true}, or the /chat reply plus "heard"
 POST /speak   {"text": "...", "lang": ..}                                -> Polly MP3 (base64)
 GET  /schemes                                                          -> the rule book, for transparency
 
+The API is public, so every paid call has a size limit and a daily ceiling.
 Sessions live in DynamoDB (TTL 1 day). No name, phone or Aadhaar is ever asked for or stored.
 """
 import base64
 import json
 import os
+import re
 import time
 import uuid
 
 from engine import QUESTIONS, SCHEMES, assess, next_question
-from extract import extract
+from extract import _money, extract
 
 TABLE = os.environ.get("SESSIONS_TABLE")
 AUDIO_BUCKET = os.environ.get("AUDIO_BUCKET")
 _mem = {}   # local development store
+
+DAILY_LIMITS = {"voice": 100, "speak": 600, "chat": 2000}   # paid calls per UTC day, all users together
+MAX_TEXT = 600              # characters read from one message
+MAX_SPEAK = 600             # characters Polly reads in one call
+MAX_AUDIO_B64 = 700_000     # a 20 second phone recording, with room to spare
+MAX_BODY = MAX_AUDIO_B64 + 2_000
+AUDIO_FORMATS = ("webm", "mp4", "ogg")
+SESSION_ID = re.compile(r"[0-9a-f]{32}")
+JOB_ID = re.compile(r"ys-[0-9a-f]{32}")
+YES_WORDS = {"haan", "ha", "han", "yes", "ji", "ji haan", "हाँ", "हां", "हाँ जी", "जी हाँ", "जी हां", "जी"}
+NO_WORDS = {"nahi", "nahin", "no", "na", "ji nahi", "नहीं", "ना", "जी नहीं", "नहीं जी"}
+
+
+class Refused(Exception):
+    """A request we turn away, with the HTTP status to send back."""
+
+    def __init__(self, code, error):
+        super().__init__(error)
+        self.code, self.error = code, error
 
 
 def _ddb():
@@ -40,6 +62,23 @@ def save(sid, state):
         _mem[sid] = state
 
 
+def spend(kind):
+    """Count one paid call against today's ceiling (atomic in DynamoDB)."""
+    if not TABLE:
+        return
+    table = _ddb()
+    now = int(time.time())
+    try:
+        table.update_item(
+            Key={"id": f"quota#{kind}#{time.strftime('%Y-%m-%d', time.gmtime(now))}"},
+            UpdateExpression="ADD #n :one SET #t = :ttl",
+            ConditionExpression="attribute_not_exists(#n) OR #n < :max",
+            ExpressionAttributeNames={"#n": "n", "#t": "ttl"},
+            ExpressionAttributeValues={":one": 1, ":max": DAILY_LIMITS[kind], ":ttl": now + 172800})
+    except table.meta.client.exceptions.ConditionalCheckFailedException:
+        raise Refused(429, "Today's limit for this demo has been reached. Please try again tomorrow.")
+
+
 def _cast(field, value):
     q = QUESTIONS.get(field, {})
     t = q.get("type")
@@ -48,7 +87,9 @@ def _cast(field, value):
             return value
         return str(value).strip().lower() in {"yes", "y", "true", "haan", "ha", "han", "हाँ", "हां", "1"}
     if t in ("number", "acres"):
-        v = float(str(value).replace(",", "").replace("₹", ""))
+        v = _money(str(value).replace("₹", ""))    # "35", "20,000", "2 lakh", "डेढ़ लाख"
+        if v is None:
+            return None                            # unreadable
         return round(v * 0.4047, 2) if t == "acres" else v
     return value
 
@@ -87,30 +128,32 @@ def chat(body):
     pending = state.get("pending")
 
     ans = body.get("answer")
-    if ans and ans.get("field") in QUESTIONS:
+    if isinstance(ans, dict) and ans.get("field") in QUESTIONS and len(str(ans.get("value"))) <= 100:
         if ans.get("value") is None:            # "skip" / "don't know"
             state["asked"].append(ans["field"])
         else:
-            prof[ans["field"]] = _cast(ans["field"], ans["value"])
+            value = _cast(ans["field"], ans["value"])
+            if value is not None:               # unreadable number: ask again
+                prof[ans["field"]] = value
     text = (body.get("text") or "").strip()
     if text:
         qtext = QUESTIONS[pending]["en"] if pending in QUESTIONS else ""
         found = extract(text, qtext)
         # a bare reply to a yes/no or number question
         if pending and pending not in found and pending in QUESTIONS:
-            low = text.lower().strip(" .!?")
+            low = text.lower().strip(" .!?,।")
             qt = QUESTIONS[pending]["type"]
-            if qt == "bool" and low in {"haan", "ha", "han", "yes", "ji", "ji haan", "हाँ", "हां", "हाँ जी"}:
+            if qt == "bool" and low in YES_WORDS:
                 found[pending] = True
-            elif qt == "bool" and low in {"nahi", "nahin", "no", "na", "नहीं", "ना"}:
+            elif qt == "bool" and low in NO_WORDS:
                 found[pending] = False
-            elif qt in ("number", "acres"):
-                from extract import _money
-                amt = _money(low)
-                if amt is not None:
-                    found[pending] = _cast(pending, amt)
+            elif qt in ("number", "acres") and not found:
+                value = _cast(pending, low)
+                if value is not None:
+                    found[pending] = value
         prof.update({k: v for k, v in found.items() if k in QUESTIONS or k == "state"})
-    if pending and pending not in prof and pending not in state["asked"]:
+    # Only something the person actually said can pass over a question; silence or a failed recording cannot.
+    if text and pending and pending not in prof and pending not in state["asked"]:
         state["asked"].append(pending)
     state["turns"] += 1
 
@@ -135,8 +178,8 @@ def chat(body):
     }
 
 
-def transcribe(audio_b64, lang, fmt="webm"):
-    """Amazon Transcribe batch job on a short clip, with Hindi/English language identification."""
+def start_transcription(audio_b64, fmt):
+    """Start an Amazon Transcribe batch job on a short clip, with Hindi/English language identification."""
     import boto3
     s3, tr = boto3.client("s3"), boto3.client("transcribe")
     key = f"clips/{uuid.uuid4().hex}.{fmt}"
@@ -146,22 +189,54 @@ def transcribe(audio_b64, lang, fmt="webm"):
         TranscriptionJobName=job, Media={"MediaFileUri": f"s3://{AUDIO_BUCKET}/{key}"}, MediaFormat=fmt,
         IdentifyLanguage=True, LanguageOptions=["hi-IN", "en-IN"],
         OutputBucketName=AUDIO_BUCKET, OutputKey=f"out/{job}.json")
-    for _ in range(50):
-        st = tr.get_transcription_job(TranscriptionJobName=job)["TranscriptionJob"]
-        if st["TranscriptionJobStatus"] in ("COMPLETED", "FAILED"):
-            break
-        time.sleep(0.5)
-    if st["TranscriptionJobStatus"] != "COMPLETED":
+    return job
+
+
+def transcription_result(job):
+    """None while the job is running, otherwise the transcript ("" if it failed).
+
+    The browser polls for this, so a slow job cannot run into the 30 second API limit."""
+    import boto3
+    tr = boto3.client("transcribe")
+    status = tr.get_transcription_job(TranscriptionJobName=job)["TranscriptionJob"]["TranscriptionJobStatus"]
+    if status in ("QUEUED", "IN_PROGRESS"):
+        return None
+    if status != "COMPLETED":
         return ""
+    s3 = boto3.client("s3")
     out = json.loads(s3.get_object(Bucket=AUDIO_BUCKET, Key=f"out/{job}.json")["Body"].read())
     return out["results"]["transcripts"][0]["transcript"]
+
+
+def voice(body):
+    """Step 1 takes the recording and returns a job id. Step 2 is polled until the words are ready."""
+    job = body.get("job")
+    if job:
+        if not (isinstance(job, str) and JOB_ID.fullmatch(job)):
+            raise Refused(400, "Bad job.")
+        heard = transcription_result(job)
+        if heard is None:
+            return {"pending": True}
+        heard = heard[:MAX_TEXT]
+        if heard:
+            spend("chat")
+        out = chat({**body, "text": heard, "answer": None})
+        out["heard"] = heard
+        return out
+    audio, fmt = body.get("audio"), body.get("format", "webm")
+    if not isinstance(audio, str) or not audio or fmt not in AUDIO_FORMATS:
+        raise Refused(400, "No recording received.")
+    if len(audio) > MAX_AUDIO_B64:
+        raise Refused(413, "That recording is too long.")
+    spend("voice")
+    return {"job": start_transcription(audio, fmt)}
 
 
 def speak(text, lang):
     """Amazon Polly neural voice Kajal, which speaks both Hindi and Indian English."""
     import boto3
     polly = boto3.client("polly")
-    resp = polly.synthesize_speech(Text=text[:2900], OutputFormat="mp3", VoiceId="Kajal", Engine="neural",
+    resp = polly.synthesize_speech(Text=text, OutputFormat="mp3", VoiceId="Kajal", Engine="neural",
                                    LanguageCode="hi-IN" if lang == "hi" else "en-IN")
     return base64.b64encode(resp["AudioStream"].read()).decode()
 
@@ -178,17 +253,31 @@ def handler(event, context=None):
     if method == "OPTIONS":
         return _resp(204, {})
     try:
-        body = json.loads(event.get("body") or "{}")
         if path.endswith("/schemes"):
             return _resp(200, {"schemes": SCHEMES})
+        raw = event.get("body") or "{}"
+        if len(raw) > MAX_BODY:
+            raise Refused(413, "That request is too large.")
+        body = json.loads(raw)
+        if not isinstance(body, dict):
+            raise Refused(400, "Bad request.")
+        sid = body.get("session")
+        if sid and not (isinstance(sid, str) and SESSION_ID.fullmatch(sid)):
+            raise Refused(400, "Bad session.")
         if path.endswith("/voice"):
-            heard = transcribe(body["audio"], body.get("lang", "hi"), body.get("format", "webm"))
-            out = chat({**body, "text": heard})
-            out["heard"] = heard
-            return _resp(200, out)
+            return _resp(200, voice(body))
         if path.endswith("/speak"):
-            return _resp(200, {"audio": speak(body["text"], body.get("lang", "hi"))})
-        return _resp(200, chat(body))
+            text = str(body.get("text") or "").strip()[:MAX_SPEAK]
+            if not text:
+                raise Refused(400, "Nothing to read.")
+            spend("speak")
+            return _resp(200, {"audio": speak(text, body.get("lang", "hi"))})
+        text = str(body.get("text") or "").strip()[:MAX_TEXT]
+        if text:
+            spend("chat")                       # typed text goes to Bedrock; button taps do not
+        return _resp(200, chat({**body, "text": text}))
+    except Refused as r:
+        return _resp(r.code, {"error": r.error})
     except Exception as e:
         print("error", repr(e))
         return _resp(500, {"error": "Something went wrong. Please try again."})

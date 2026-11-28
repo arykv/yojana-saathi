@@ -119,14 +119,14 @@ const T = {
       ph:"यहाँ लिखें या माइक दबाएँ…",eligible:"पात्र",likely:"संभवतः पात्र",docs:"ज़रूरी कागज़",apply:"आवेदन करें",listen:"सुनें",
       yes:"हाँ",no:"नहीं",skip:"पता नहीं",ok:"ठीक",found:"आपके लिए योजनाएँ",listening:"सुन रहे हैं…",thinking:"सोच रहे हैं…",
       ex:["मैं यूपी के गाँव से किसान हूँ, 35 साल, दो एकड़ ज़मीन, सालाना आमदनी डेढ़ लाख","main thela lagata hoon delhi mein, 28 saal, mahine ka 12000 kamata hoon","मेरी बेटी 6 साल की है, मैं गृहिणी हूँ, गैस कनेक्शन नहीं है"],
-      mic:"माइक की अनुमति नहीं मिली। आप लिखकर भी बता सकते हैं।",err:"कुछ गड़बड़ हुई, फिर कोशिश करें।"},
+      mic:"माइक की अनुमति नहीं मिली। आप लिखकर भी बता सकते हैं।",err:"कुछ गड़बड़ हुई, फिर कोशिश करें।",limit:"अभी डेमो की सीमा पूरी हो गई है, थोड़ी देर बाद कोशिश करें।"},
   en:{title:"Yojana Saathi",tag:"Your guide to government schemes",h2:"Speak, and find out which government schemes you qualify for",
       sub:"Tap the mic and tell us about yourself: age, work, village or city, family income. We never ask for your name, phone or Aadhaar.",
       foot:"Rules are taken from official government sites. Always apply on the official portal.",hint:"Tap the mic, speak, tap again",
       ph:"Type here or tap the mic…",eligible:"Eligible",likely:"Likely eligible",docs:"Documents you need",apply:"Apply",listen:"Listen",
       yes:"Yes",no:"No",skip:"Not sure",ok:"OK",found:"Schemes for you",listening:"Listening…",thinking:"Thinking…",
       ex:["I'm a 19 year old girl from Bihar, SC category, doing BTech, family income 2 lakh","I am a 62 year old widow in a village, we have a BPL card","I'm a carpenter in Jaipur, 30 years old, I want a loan for tools"],
-      mic:"Microphone permission was not given. You can type instead.",err:"Something went wrong, please try again."}
+      mic:"Microphone permission was not given. You can type instead.",err:"Something went wrong, please try again.",limit:"The demo is at its limit right now. Please try again later."}
 };
 let lang = "hi", session = null, busy = false;
 const $ = s => document.querySelector(s);
@@ -150,23 +150,39 @@ function bubble(cls, text, heard){
 
 async function api(path, body){
   const r = await fetch(API + path, {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify(body)});
-  if (!r.ok) throw new Error(r.status); return r.json();
+  if (!r.ok) throw Object.assign(new Error(r.status), {status: r.status});
+  return r.json();
+}
+
+// Voice is two steps: send the clip, then ask until the transcript is ready.
+async function voice(payload){
+  const {job} = await api("/voice", {session, lang, audio: payload.audio, format: payload.format});
+  let last = new Error("timeout");
+  for (let i = 0; i < 40; i++){
+    await new Promise(done => setTimeout(done, 1200));
+    try{
+      const out = await api("/voice", {session, lang, job});
+      if (!out.pending) return out;
+    }catch(e){ if (e.status !== 429) throw e; last = e; }   // briefly throttled: keep asking
+  }
+  throw last;
 }
 
 async function send(payload){
   if (busy) return; busy = true;
-  document.querySelectorAll(".q").forEach(q => q.remove());
   if (payload.text) bubble("you", payload.text);
   if (payload.answerLabel) bubble("you", payload.answerLabel);
   const wait = bubble("bot typing", T[lang].thinking);
   try{
-    const out = await api(payload.audio ? "/voice" : "/chat", {session, lang, text: payload.text, answer: payload.answer, audio: payload.audio, format: payload.format});
+    const out = payload.audio ? await voice(payload)
+      : await api("/chat", {session, lang, text: payload.text, answer: payload.answer});
     wait.remove(); render(out);
-  }catch(e){ wait.textContent = T[lang].err; }
+  }catch(e){ wait.textContent = e.status === 429 ? T[lang].limit : T[lang].err; }   // the question stays on screen
   busy = false;
 }
 
 function render(out){
+  document.querySelectorAll(".q").forEach(q => q.remove());
   session = out.session;
   if (out.heard !== undefined) bubble("you", out.heard || "…", "");
   bubble("bot", out.summary);
@@ -227,7 +243,7 @@ $("#mic").onclick = async () => {
   try{
     const stream = await navigator.mediaDevices.getUserMedia({audio:true});
     const type = ["audio/webm","audio/mp4","audio/ogg"].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
-    rec = new MediaRecorder(stream, type ? {mimeType:type} : undefined); chunks = [];
+    rec = new MediaRecorder(stream, {audioBitsPerSecond: 32000, ...(type && {mimeType: type})}); chunks = [];
     rec.ondataavailable = e => chunks.push(e.data);
     rec.onstop = async () => {
       stream.getTracks().forEach(t => t.stop()); $("#mic").classList.remove("rec"); $("#hint").textContent = T[lang].hint;
