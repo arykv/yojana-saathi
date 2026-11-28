@@ -109,15 +109,16 @@ def result_card(r, lang):
 def summarise(results, lang):
     yes = [r for r in results if r["status"] == "eligible"]
     likely = [r for r in results if r["status"] == "likely"]
+    n = len(yes) + len(likely)
     if lang == "hi":
-        if not yes and not likely:
+        if not n:
             return "अभी तक कोई योजना पक्की नहीं हुई। कुछ और सवाल पूछती हूँ।"
         names = ", ".join(r["scheme"]["name_hi"] for r in (yes + likely)[:3])
-        return f"आप {len(yes) + len(likely)} योजनाओं के लिए पात्र लगते हैं, जैसे {names}।"
-    if not yes and not likely:
+        return f"आप {n} {'योजना' if n == 1 else 'योजनाओं'} के लिए पात्र लगते हैं, जैसे {names}।"
+    if not n:
         return "No scheme is confirmed yet. Let me ask a few more questions."
     names = ", ".join(r["scheme"]["name"] for r in (yes + likely)[:3])
-    return f"You look eligible for {len(yes) + len(likely)} schemes, including {names}."
+    return f"You look eligible for {n} {'scheme' if n == 1 else 'schemes'}, including {names}."
 
 
 def chat(body):
